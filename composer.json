@@ -20,7 +20,7 @@
     },
     "autoload": {
         "psr-4": {
-            "MichaelKaefer\\AdminGeneratorBundle\\": "AdminGeneratorBundle"
+            "MichaelKaefer\\AdminGeneratorBundle\\": "src"
         }
     },
     "autoload-dev": {

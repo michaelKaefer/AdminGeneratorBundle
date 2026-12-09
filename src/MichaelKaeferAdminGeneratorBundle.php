@@ -2,7 +2,6 @@
 
 namespace MichaelKaefer\AdminGeneratorBundle;
 
-use MichaelKaefer\Table\TableRegistry;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
