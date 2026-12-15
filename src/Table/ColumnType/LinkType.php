@@ -4,6 +4,7 @@ namespace MichaelKaefer\AdminGeneratorBundle\Table\ColumnType;
 
 use MichaelKaefer\AdminGeneratorBundle\Object\RouteParametersGenerator;
 use MichaelKaefer\Table\AbstractColumnType;
+use MichaelKaefer\Table\CellContext;
 use MichaelKaefer\Table\CellView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -32,7 +33,7 @@ final class LinkType extends AbstractColumnType
         return 'link';
     }
 
-    public function transformData(mixed $data, array $options): array
+    public function transformData(mixed $data, array $options, CellContext $context): array
     {
         $url = $this->urlGenerator->generate(
             $options['route'],

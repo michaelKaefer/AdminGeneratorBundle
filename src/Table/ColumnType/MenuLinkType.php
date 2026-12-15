@@ -4,6 +4,7 @@ namespace MichaelKaefer\AdminGeneratorBundle\Table\ColumnType;
 
 use Knp\Menu\MenuItem;
 use MichaelKaefer\Table\AbstractColumnType;
+use MichaelKaefer\Table\CellContext;
 use MichaelKaefer\Table\CellView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -31,7 +32,7 @@ final class MenuLinkType extends AbstractColumnType
         return 'menu_link';
     }
 
-    public function transformData(mixed $data, array $options): array
+    public function transformData(mixed $data, array $options, CellContext $context): array
     {
         if (!$data instanceof MenuItem) {
             throw new \InvalidArgumentException();

@@ -18,7 +18,7 @@ final class LabelExtension extends AbstractColumnTypeExtension
     {
     }
 
-    public static function getExtendedTypes(): iterable
+    public function getExtendedTypes(): iterable
     {
         yield ColumnType::class;
     }
