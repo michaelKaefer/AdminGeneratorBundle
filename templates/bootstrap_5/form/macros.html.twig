@@ -1,0 +1,17 @@
+{# Example usage for a Page entity: #}
+{#      {% import '@MichaelKaeferAdminGenerator/form/macros.html.twig' as form_macros %}#}
+{#      {{ form_macros.group(form, null, {name: 6, slug: 6}) }}#}
+{#      {{ form_macros.group(form, 'Taxonomie', {pageCategories: 6, tags: 6}) }}#}
+{#      {{ form_macros.group(form, 'Inhalt', {blocks: 12}) }}#}
+{% macro group(form, title, fields) %}
+    <fieldset class="border rounded p-3 mb-4">
+        {% if title %}<legend class="fs-5 fw-semibold">{{ title }}</legend>{% endif %}
+        <div class="row">
+            {% for name, width in fields %}
+                {{ form_row(form[name], {
+                    row_attr: {class: (width ? 'col-md-' ~ width : 'col-md') ~ ' mb-3'}
+                }) }}
+            {% endfor %}
+        </div>
+    </fieldset>
+{% endmacro %}
