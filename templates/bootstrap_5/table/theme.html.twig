@@ -15,3 +15,9 @@
 {%- block preview_cell -%}
     <img src="{{ value }}"{% with { attr: preview_attr } %}{{ block('attributes') }}{% endwith %}>
 {%- endblock preview_cell -%}
+
+{%- block selection_cell -%}
+    {%- set input_attr = input_attr|merge({class: ((input_attr.class|default('')) ~ ' form-check-input')|trim}) -%}
+
+    <input type="{{ multiple ? 'checkbox' : 'radio' }}" name="{{ input_name }}" value="{{ value }}"{%- if checked %} checked="checked"{% endif -%}{%- with { attr: input_attr } %}{{ block('attributes') }}{% endwith -%}>
+{%- endblock selection_cell -%}

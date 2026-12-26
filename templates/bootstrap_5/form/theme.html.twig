@@ -9,7 +9,7 @@
     {{ parent() }}
 
     {% if form.vars.allow_add %}
-        <button type="button" class="btn btn-outline-primary btn-sm js-collection-type-add-item"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add item</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm js-collection-type-add-item"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add item</button>
     {% endif %}
 {% endblock %}
 
@@ -19,7 +19,7 @@
             {%- for name, prototype in prototypes -%}
                 <button
                         type="button"
-                        class="btn btn-outline-primary btn-sm js-polymorphic-collection-type-add-item"
+                        class="btn btn-outline-secondary btn-sm js-polymorphic-collection-type-add-item"
                         data-type="{{ name }}"
                 ><i class="bi bi-plus-lg" aria-hidden="true"></i> {{ ('polymorphic_collection.add_' ~ name)|trans({}, 'MichaelKaeferAdminGeneratorBundle') }}</button>
             {%- endfor -%}
