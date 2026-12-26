@@ -16,6 +16,7 @@ use MichaelKaefer\AdminGeneratorBundle\Form\Extension\FilterEntryTypesInPolymorp
 use MichaelKaefer\AdminGeneratorBundle\Form\Extension\LabelExtension;
 use MichaelKaefer\AdminGeneratorBundle\Form\Extension\MediaPreviewExtension;
 use MichaelKaefer\AdminGeneratorBundle\Form\Extension\UploadMediaExtension;
+use MichaelKaefer\AdminGeneratorBundle\Form\Type\TableChoiceType;
 use MichaelKaefer\AdminGeneratorBundle\Media\Uploader;
 use MichaelKaefer\AdminGeneratorBundle\Menu\HeaderLeftMenuBuilder;
 use MichaelKaefer\AdminGeneratorBundle\Menu\HeaderRightMenuBuilder;
@@ -187,6 +188,10 @@ return static function (ContainerConfigurator $container) {
             ->private()
             ->autowire()
             ->tag('form.type_extension')
+
+        ->set(TableChoiceType::class)
+            ->autowire()
+            ->tag('form.type')
 
         ->set(RouteParametersGenerator::class)
             ->private()

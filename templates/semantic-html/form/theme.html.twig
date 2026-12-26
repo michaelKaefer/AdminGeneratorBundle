@@ -22,3 +22,19 @@
     {% endif %}
     {{ parent() }}
 {% endblock %}
+
+{%- block table_choice_widget -%}
+    <div id="{{ id }}">
+        {%- if modal -%}
+            <button type="button" commandfor="{{ id }}_dialog" command="show-modal"{% if disabled %} disabled="disabled"{% endif %}>
+                {{- button_label|trans({}, translation_domain) -}}
+            </button>
+            <dialog id="{{ id }}_dialog">
+                {{- table(table) -}}
+                <button type="button" commandfor="{{ id }}_dialog" command="close">OK</button>
+            </dialog>
+        {%- else -%}
+            {{- table(table) -}}
+        {%- endif -%}
+    </div>
+{%- endblock table_choice_widget -%}
