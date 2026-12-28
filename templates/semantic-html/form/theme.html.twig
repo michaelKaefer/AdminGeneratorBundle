@@ -1,5 +1,16 @@
 {% use 'form_div_layout.html.twig' %}
 
+{%- block delete_widget -%}
+    {#- Inline handler, because it also works in HTML loaded later -#}
+    {%- if attr['data-confirm'] is defined -%}
+        {%- set attr = attr|merge({
+            'data-confirm': attr['data-confirm']|trans({}, 'MichaelKaeferAdminGeneratorBundle'),
+            onclick: 'return confirm(this.dataset.confirm)',
+        }) -%}
+    {%- endif -%}
+    {{- block('submit_widget') -}}
+{%- endblock delete_widget %}
+
 {% block collection_widget %}
     {{ parent() }}
 

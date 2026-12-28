@@ -6,6 +6,7 @@ use MichaelKaefer\AdminGeneratorBundle\Form\Type\DeleteType;
 use MichaelKaefer\AdminGeneratorBundle\Menu\ListItemMenuBuilder;
 use MichaelKaefer\AdminGeneratorBundle\Object\ObjectUrlGenerator;
 use MichaelKaefer\AdminGeneratorBundle\Object\ProviderInterface;
+use MichaelKaefer\AdminGeneratorBundle\Object\ReturnTo;
 use MichaelKaefer\AdminGeneratorBundle\Object\Translator;
 use MichaelKaefer\AdminGeneratorBundle\Table\ColumnType\FormType;
 use MichaelKaefer\AdminGeneratorBundle\Table\ColumnType\LinkType;
@@ -17,7 +18,7 @@ use Symfony\Component\Form\FormFactoryInterface;
 
 class ObjectExtension extends AbstractTableTypeExtension
 {
-    public function __construct(private readonly ObjectUrlGenerator $objectUrlGenerator, private readonly FormFactoryInterface $formFactory, private readonly ListItemMenuBuilder $listItemMenuBuilder, private readonly Translator $translator,  private readonly ProviderInterface $objectProvider)
+    public function __construct(private readonly ObjectUrlGenerator $objectUrlGenerator, private readonly FormFactoryInterface $formFactory, private readonly ListItemMenuBuilder $listItemMenuBuilder, private readonly Translator $translator,  private readonly ProviderInterface $objectProvider, private readonly ReturnTo $returnTo)
     {
     }
 
@@ -42,6 +43,7 @@ class ObjectExtension extends AbstractTableTypeExtension
         $objectUrlGenerator = $this->objectUrlGenerator;
         $objectProvider = $this->objectProvider;
         $listItemMenu = $this->listItemMenuBuilder;
+        $returnTo = $this->returnTo;
 
         $builder
             ->add('object', LinkType::class, [
@@ -59,9 +61,9 @@ class ObjectExtension extends AbstractTableTypeExtension
                 'entry_type' => MenuLinkType::class,
             ])
             ->add('delete', FormType::class, [
-                'transformer' => function (mixed $data) use ($formFactory, $objectUrlGenerator) {
+                'transformer' => function (mixed $data) use ($formFactory, $objectUrlGenerator, $returnTo) {
                     return $formFactory->createBuilder()
-                        ->setAction($objectUrlGenerator->generate('admin_generator_delete', $data))
+                        ->setAction($objectUrlGenerator->generate('admin_generator_delete', $data, $returnTo->parameters()))
                         ->add('delete', DeleteType::class)
                         ->getForm()
                         ->createView();

@@ -3,6 +3,10 @@
 namespace MichaelKaefer\AdminGeneratorBundle\Form\Type;
 
 use Doctrine\Persistence\ObjectManager;
+use MichaelKaefer\AdminGeneratorBundle\Attribute\SingleInstance;
+use MichaelKaefer\AdminGeneratorBundle\Object\ObjectUrlGenerator;
+use MichaelKaefer\AdminGeneratorBundle\Object\ProviderInterface;
+use MichaelKaefer\AdminGeneratorBundle\Object\Translator;
 use MichaelKaefer\AdminGeneratorBundle\Table\ColumnType\SelectionType;
 use MichaelKaefer\Table\TableFactoryInterface;
 use MichaelKaefer\Table\TableViewFactoryInterface;
@@ -19,12 +23,25 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * An entity choice rendered as a table with a checkbox (or radio button) per row.
+ *
+ * With the Bootstrap 5 theme and a "url", the button opens a modal loading the admin list of the class, in which rows
+ * can also be created, edited and deleted. The chosen entities are shown after the button.
  */
 final class TableChoiceType extends AbstractType
 {
+    /**
+     * Requests of the modal send these headers.
+     */
+    public const string HEADER_MODAL = 'X-Admin-Generator-Modal';
+    public const string HEADER_PICK_CLASS = 'X-Admin-Generator-Pick-Class';
+    public const string HEADER_PICK_MULTIPLE = 'X-Admin-Generator-Pick-Multiple';
+
     public function __construct(
         private readonly TableFactoryInterface $tableFactory,
         private readonly TableViewFactoryInterface $tableViewFactory,
+        private readonly ?ObjectUrlGenerator $objectUrlGenerator = null,
+        private readonly ?ProviderInterface $objectProvider = null,
+        private readonly ?Translator $translator = null,
     ) {
     }
 
@@ -37,23 +54,26 @@ final class TableChoiceType extends AbstractType
                 // The action columns of the admin generator would nest forms and allow deleting rows
                 'excluded_columns' => ['links', 'delete'],
                 'modal' => true,
-                'button_label' => 'Choose',
+                'button_label' => null,
                 'as_ids' => false,
+                'url' => null,
             ])
             ->setAllowedTypes('table', 'string')
             ->setAllowedTypes('table_options', 'array')
             ->setAllowedTypes('excluded_columns', 'string[]')
             ->setAllowedTypes('modal', 'bool')
-            ->setAllowedTypes('button_label', 'string')
+            ->setAllowedTypes('button_label', ['string', 'null'])
             ->setAllowedTypes('as_ids', 'bool')
+            ->setAllowedTypes('url', ['string', 'null'])
             // Expanded choices would render their own checkboxes instead of the table
             ->setAllowedValues('expanded', false)
             ->setInfo('table', 'The table type, e.g. the class of an entity with #[AsTableType].')
             ->setInfo('table_options', 'The options of the table.')
             ->setInfo('excluded_columns', 'The columns of the table type that are not rendered, if it has them.')
             ->setInfo('modal', 'Whether the table is rendered in a dialog opened by a button.')
-            ->setInfo('button_label', 'The label of the button opening the dialog. It is translated.')
-            ->setInfo('as_ids', 'Whether the data is the ID (or a list of IDs if "multiple") instead of the entity.');
+            ->setInfo('button_label', 'The label of the button opening the dialog. It is translated. Defaults to the plural name of the class.')
+            ->setInfo('as_ids', 'Whether the data is the ID (or a list of IDs if "multiple") instead of the entity.')
+            ->setInfo('url', 'The URL loaded in the modal. Defaults to the admin list of the class, if it has one.');
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -112,6 +132,13 @@ final class TableChoiceType extends AbstractType
         $rows = [];
         $values = new \SplObjectStorage();
 
+        $selected = $view->vars['value'];
+        if (!\is_array($selected)) {
+            $selected = null === $selected || '' === $selected ? [] : [$selected];
+        }
+        $selected = \array_map(strval(...), $selected);
+        $selectedChoices = [];
+
         foreach (self::flatten([...$view->vars['preferred_choices'], ...$view->vars['choices']]) as $choice) {
             if (!\is_object($choice->data) || $values->offsetExists($choice->data)) {
                 continue;
@@ -119,11 +146,10 @@ final class TableChoiceType extends AbstractType
 
             $rows[] = $choice->data;
             $values[$choice->data] = $choice->value;
-        }
 
-        $selected = $view->vars['value'];
-        if (!\is_array($selected)) {
-            $selected = null === $selected || '' === $selected ? [] : [$selected];
+            if (\in_array($choice->value, $selected, true)) {
+                $selectedChoices[] = $choice;
+            }
         }
 
         $builder = $this->tableFactory->createBuilder($options['table'], $options['table_options']);
@@ -146,7 +172,20 @@ final class TableChoiceType extends AbstractType
 
         $view->vars['table'] = $this->tableViewFactory->create($table, $rows);
         $view->vars['modal'] = $options['modal'];
-        $view->vars['button_label'] = $options['button_label'];
+        $view->vars['button_label'] = $options['button_label'] ?? $this->translator?->transClass($options['class'], false) ?? 'Choose';
+        $view->vars['selected_choices'] = $selectedChoices;
+        $view->vars['picker_class'] = $options['class'];
+        $view->vars['picker_url'] = $options['url'] ?? $this->generateListUrl($options['class']);
+    }
+
+    private function generateListUrl(string $class): ?string
+    {
+        // Single instance objects have no list
+        if (null === $this->objectUrlGenerator || !$this->objectProvider?->has($class) || new \ReflectionClass($class)->getAttributes(SingleInstance::class)) {
+            return null;
+        }
+
+        return $this->objectUrlGenerator->generate('admin_generator_list', $class);
     }
 
     public function getParent(): string

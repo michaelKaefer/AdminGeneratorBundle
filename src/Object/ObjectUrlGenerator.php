@@ -10,11 +10,14 @@ final readonly class ObjectUrlGenerator
     {
     }
 
-    public function generate(string $route, object|string $object): string
+    /**
+     * @param array<string, mixed> $parameters Additional route parameters
+     */
+    public function generate(string $route, object|string $object, array $parameters = []): string
     {
         return $this->urlGenerator->generate(
             $route,
-            $this->routeParametersGenerator->generate($object),
+            $parameters + $this->routeParametersGenerator->generate($object),
             UrlGeneratorInterface::ABSOLUTE_URL,
         );
     }

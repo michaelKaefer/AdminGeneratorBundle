@@ -1,4 +1,7 @@
-{% extends '@MichaelKaeferAdminGenerator/base.html.twig' %}
+{#- Pages loaded in a modal (see js/form.js) send this header and only need their main content -#}
+{% extends app.request and app.request.headers.has('X-Admin-Generator-Modal')
+    ? '@MichaelKaeferAdminGenerator/modal.html.twig'
+    : '@MichaelKaeferAdminGenerator/base.html.twig' %}
 {% trans_default_domain 'MichaelKaeferAdminGeneratorBundle' %}
 
 {% block body %}

@@ -18,6 +18,10 @@
 {% block section %}
     {% if filter_form %}
         {{ form(filter_form) }}
+
+        <script>
+            {% include '@MichaelKaeferAdminGenerator/js/form.js' %}
+        </script>
     {% endif %}
     <div class="mb-3"><small>{{ pagination.getTotalItemCount }} Treffer</small></div>
     <div class="table-responsive">

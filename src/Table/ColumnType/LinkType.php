@@ -2,6 +2,7 @@
 
 namespace MichaelKaefer\AdminGeneratorBundle\Table\ColumnType;
 
+use MichaelKaefer\AdminGeneratorBundle\Object\ReturnTo;
 use MichaelKaefer\AdminGeneratorBundle\Object\RouteParametersGenerator;
 use MichaelKaefer\Table\AbstractColumnType;
 use MichaelKaefer\Table\CellContext;
@@ -14,6 +15,7 @@ final class LinkType extends AbstractColumnType
     public function __construct(
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly RouteParametersGenerator $routeParametersGenerator,
+        private readonly ReturnTo $returnTo,
     ) {
     }
 
@@ -35,9 +37,14 @@ final class LinkType extends AbstractColumnType
 
     public function transformData(mixed $data, array $options, CellContext $context): array
     {
+        $parameters = $this->routeParametersGenerator->generate($data);
+        if ('admin_generator_edit' === $options['route']) {
+            $parameters += $this->returnTo->parameters();
+        }
+
         $url = $this->urlGenerator->generate(
             $options['route'],
-            $this->routeParametersGenerator->generate($data),
+            $parameters,
             UrlGeneratorInterface::ABSOLUTE_URL,
         );
 

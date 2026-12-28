@@ -5,6 +5,7 @@ namespace MichaelKaefer\AdminGeneratorBundle\Controller;
 use Doctrine\Persistence\ManagerRegistry;
 use MichaelKaefer\AdminGeneratorBundle\ArgumentResolver\ObjectResolver;
 use MichaelKaefer\AdminGeneratorBundle\Object\PathGeneratorInterface;
+use MichaelKaefer\AdminGeneratorBundle\Object\ReturnTo;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,6 +17,7 @@ final class DeleteController extends AbstractController
     public function __construct(
         private readonly ManagerRegistry $managerRegistry,
         private readonly PathGeneratorInterface $pathGenerator,
+        private readonly ReturnTo $returnTo,
     ) {
     }
 
@@ -37,6 +39,14 @@ final class DeleteController extends AbstractController
         $objectManager->remove($object);
         $objectManager->flush();
 
-        return $this->redirectToRoute('admin_generator_list', ['class' => $this->pathGenerator->generate($class)]);
+        if ($returnTo = $this->returnTo->get($request)) {
+            return $this->redirect($returnTo, Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->redirectToRoute(
+            'admin_generator_list',
+            ['class' => $this->pathGenerator->generate($class)],
+            Response::HTTP_SEE_OTHER,
+        );
     }
 }

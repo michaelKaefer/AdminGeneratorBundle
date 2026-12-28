@@ -31,6 +31,7 @@ use MichaelKaefer\AdminGeneratorBundle\Object\PathGeneratorInterface;
 use MichaelKaefer\AdminGeneratorBundle\Object\Provider\ChainProvider;
 use MichaelKaefer\AdminGeneratorBundle\Object\Provider\DoctrineOrmProvider;
 use MichaelKaefer\AdminGeneratorBundle\Object\ProviderInterface;
+use MichaelKaefer\AdminGeneratorBundle\Object\ReturnTo;
 use MichaelKaefer\AdminGeneratorBundle\Object\RouteParametersGenerator;
 use MichaelKaefer\AdminGeneratorBundle\Object\SingleInstanceProvider;
 use MichaelKaefer\AdminGeneratorBundle\Object\Translator;
@@ -194,6 +195,10 @@ return static function (ContainerConfigurator $container) {
             ->tag('form.type')
 
         ->set(RouteParametersGenerator::class)
+            ->private()
+            ->autowire()
+
+        ->set(ReturnTo::class)
             ->private()
             ->autowire()
 

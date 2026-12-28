@@ -51,3 +51,11 @@ form [data-preview] iframe {
     min-height: 20rem;
     border: 0;
 }
+
+/* Table choice: the badges of the chosen entities flow with the button */
+[data-table-choice-selection] {
+    display: contents;
+}
+[data-table-choice-remove] {
+    font-size: .5rem;
+}

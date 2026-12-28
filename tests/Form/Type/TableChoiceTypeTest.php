@@ -104,6 +104,35 @@ final class TableChoiceTypeTest extends TestCase
         $this->assertStringContainsString(\sprintf('value="%d" checked="checked"', $this->developers[0]->getId()), $html);
     }
 
+    public function testRendersPickerWithChosenEntities(): void
+    {
+        $form = $this->createForm(['multiple' => true, 'url' => '/admin/developer'], [$this->developers[0], $this->developers[2]]);
+
+        $html = $this->render($form);
+
+        $this->assertStringNotContainsString('<dialog', $html);
+        $this->assertStringNotContainsString('type="checkbox"', $html);
+        $this->assertStringContainsString('data-table-choice data-url="/admin/developer"', $html);
+        $this->assertStringContainsString('data-name="form[developers][]" data-multiple="1"', $html);
+        $this->assertSame(2, \substr_count($html, 'type="hidden" name="form[developers][]"'));
+        $this->assertStringContainsString(\sprintf('data-value="%d" data-label="a@example.com"', $this->developers[0]->getId()), $html);
+        $this->assertStringContainsString(\sprintf('data-value="%d" data-label="c@example.com"', $this->developers[2]->getId()), $html);
+        $this->assertStringNotContainsString('b@example.com', $html);
+        $this->assertStringContainsString('data-table-choice-remove', $html);
+    }
+
+    public function testRendersDisabledPickerWithoutRemoveButtons(): void
+    {
+        $form = $this->createForm(['multiple' => false, 'url' => '/admin/developer', 'disabled' => true], $this->developers[1]);
+
+        $html = $this->render($form);
+
+        $this->assertStringContainsString('data-name="form[developers]" data-multiple="0"', $html);
+        $this->assertSame(1, \substr_count($html, 'type="hidden" name="form[developers]"'));
+        $this->assertStringNotContainsString('data-table-choice-remove', $html);
+        $this->assertStringContainsString('data-table-choice-open disabled="disabled"', $html);
+    }
+
     public function testSubmitEntities(): void
     {
         $form = $this->createForm(['multiple' => true], []);

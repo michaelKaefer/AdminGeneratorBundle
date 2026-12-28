@@ -8,7 +8,7 @@ use Knp\Menu\ItemInterface;
 use MichaelKaefer\AdminGeneratorBundle\Event\ConfigureMenuEvent;
 use MichaelKaefer\AdminGeneratorBundle\Object\MenuItemFactory;
 use MichaelKaefer\AdminGeneratorBundle\Object\PathGeneratorInterface;
-use MichaelKaefer\AdminGeneratorBundle\Object\RouteParametersGenerator;
+use MichaelKaefer\AdminGeneratorBundle\Object\ReturnTo;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final readonly class ObjectMenuBuilder
@@ -17,6 +17,7 @@ final readonly class ObjectMenuBuilder
         private FactoryInterface $factory,
         private MenuItemFactory $menuItemFactory,
         private EventDispatcherInterface $eventDispatcher,
+        private ReturnTo $returnTo,
     ) {
     }
 
@@ -35,7 +36,7 @@ final readonly class ObjectMenuBuilder
 
         switch ($options['current_route']) {
             case 'admin_generator_list':
-                $menu->addChild($this->menuItemFactory->create('menu.object.create', 'admin_generator_create', $class));
+                $menu->addChild($this->menuItemFactory->create('menu.object.create', 'admin_generator_create', $class, $this->returnTo->parameters()));
                 break;
             case 'admin_generator_detail':
                 $menu->addChild($this->menuItemFactory->create('menu.object.edit', 'admin_generator_edit', $object));

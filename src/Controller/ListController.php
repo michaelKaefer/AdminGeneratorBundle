@@ -7,7 +7,10 @@ use Knp\Component\Pager\PaginatorInterface;
 use MichaelKaefer\AdminGeneratorBundle\ArgumentResolver\ObjectResolver;
 use MichaelKaefer\AdminGeneratorBundle\Attribute\FilterType;
 use MichaelKaefer\AdminGeneratorBundle\Attribute\SingleInstance;
+use MichaelKaefer\AdminGeneratorBundle\Form\Type\TableChoiceType;
 use MichaelKaefer\AdminGeneratorBundle\Object\Translator;
+use MichaelKaefer\AdminGeneratorBundle\Table\ColumnType\SelectionType;
+use MichaelKaefer\Table\TableBuilder;
 use MichaelKaefer\Table\TableFactoryInterface;
 use MichaelKaefer\Table\TableViewFactoryInterface;
 use Spiriit\Bundle\FormFilterBundle\Filter\FilterBuilderUpdater;
@@ -67,10 +70,14 @@ final class ListController extends AbstractController
             10,
         );
 
-        $table = $this->tableViewFactory->create(
-            $this->tableFactory->create($class),
-            $query->getResult(),
-        );
+        $rows = $query->getResult();
+
+        $builder = $this->tableFactory->createBuilder($class);
+        if ($class === $request->headers->get(TableChoiceType::HEADER_PICK_CLASS)) {
+            $this->addSelection($builder, $class, $rows, '1' === $request->headers->get(TableChoiceType::HEADER_PICK_MULTIPLE));
+        }
+
+        $table = $this->tableViewFactory->create($builder->getTable(), $rows);
 
         return $this->render('@MichaelKaeferAdminGenerator/list.html.twig', [
             'class' => $class,
@@ -79,6 +86,46 @@ final class ListController extends AbstractController
             'filter_form' => $filterForm?->createView(),
             'table' => $table,
             'pagination' => $pagination,
+        ]);
+    }
+
+    /**
+     * Adds the checkboxes (or radio buttons) of the modal of a TableChoiceType. Their values are the choice values of
+     * the EntityType, i.e. the single identifiers. The JavaScript of the modal keeps track of the selection.
+     *
+     * @param class-string $class
+     * @param list<object> $rows
+     */
+    private function addSelection(TableBuilder $builder, string $class, array $rows, bool $multiple): void
+    {
+        $metadata = $this->managerRegistry->getManagerForClass($class)->getClassMetadata($class);
+
+        if (1 !== \count($metadata->getIdentifierFieldNames())) {
+            return;
+        }
+
+        $value = static function (object $row) use ($metadata): string {
+            $ids = $metadata->getIdentifierValues($row);
+
+            return (string) \reset($ids);
+        };
+
+        $labels = [];
+        foreach ($rows as $row) {
+            $labels[$value($row)] = $row instanceof \Stringable ? (string) $row : $value($row);
+        }
+
+        $builder->add('_pick', SelectionType::class, [
+            'label' => '',
+            'priority' => \PHP_INT_MAX,
+            'property_path' => false,
+            'getter' => $value,
+            'input_name' => '_admin_generator_pick',
+            'multiple' => $multiple,
+            'input_attr' => static fn (string $value): array => [
+                'data-admin-generator-pick' => $value,
+                'data-label' => $labels[$value] ?? $value,
+            ],
         ]);
     }
 }

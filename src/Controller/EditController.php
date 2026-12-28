@@ -6,6 +6,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use MichaelKaefer\AdminGeneratorBundle\ArgumentResolver\ObjectResolver;
 use MichaelKaefer\AdminGeneratorBundle\Attribute\SingleInstance;
 use MichaelKaefer\AdminGeneratorBundle\Object\RouteParametersGenerator;
+use MichaelKaefer\AdminGeneratorBundle\Object\ReturnTo;
 use MichaelKaefer\AdminGeneratorBundle\Object\Translator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -20,6 +21,7 @@ final class EditController extends AbstractController
         private readonly ManagerRegistry $managerRegistry,
         private readonly Translator $translator,
         private readonly RouteParametersGenerator $routeParametersGenerator,
+        private readonly ReturnTo $returnTo,
     ) {
     }
 
@@ -53,6 +55,10 @@ final class EditController extends AbstractController
 
             $objectManager->persist($object);
             $objectManager->flush();
+
+            if ($returnTo = $this->returnTo->get($request)) {
+                return $this->redirect($returnTo, Response::HTTP_SEE_OTHER);
+            }
 
             if (new \ReflectionClass($class)->getAttributes(SingleInstance::class)) {
                 return $this->redirectToRoute(

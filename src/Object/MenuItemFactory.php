@@ -11,11 +11,14 @@ final readonly class MenuItemFactory
     {
     }
 
-    public function create(string $translationId, string $route, string|object $classOrObject): ItemInterface
+    /**
+     * @param array<string, mixed> $routeParameters Additional route parameters
+     */
+    public function create(string $translationId, string $route, string|object $classOrObject, array $routeParameters = []): ItemInterface
     {
         return $this->factory->createItem($translationId, [
             'route' => $route,
-            'routeParameters' => $this->routeParametersGenerator->generate($classOrObject),
+            'routeParameters' => $routeParameters + $this->routeParametersGenerator->generate($classOrObject),
         ])->setExtra('translation_domain', 'MichaelKaeferAdminGeneratorBundle');
     }
 }
