@@ -52,10 +52,7 @@ form [data-preview] iframe {
     border: 0;
 }
 
-/* Table choice: the badges of the chosen entities flow with the button */
+/* Table choice: the button groups of the chosen entities flow with the button */
 [data-table-choice-selection] {
     display: contents;
-}
-[data-table-choice-remove] {
-    font-size: .5rem;
 }

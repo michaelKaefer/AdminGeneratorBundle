@@ -43,20 +43,22 @@
     {%- endif -%}
 {%- endblock table_choice_widget -%}
 
-{#- A button opening the modal of js/form.js and the chosen entities as badges with hidden inputs -#}
+{#- A button opening the modal of js/form.js and the chosen entities as button groups with hidden inputs -#}
 {%- block table_choice_picker -%}
-    <div id="{{ id }}" class="d-flex flex-wrap align-items-stretch gap-1" data-table-choice data-url="{{ picker_url }}" data-class="{{ picker_class }}" data-name="{{ full_name }}" data-multiple="{{ multiple ? '1' : '0' }}">
+    <div id="{{ id }}" class="d-flex flex-wrap align-items-center gap-1" data-table-choice data-url="{{ picker_url }}" data-class="{{ picker_class }}" data-name="{{ full_name }}" data-multiple="{{ multiple ? '1' : '0' }}">
         <button type="button" class="btn btn-outline-secondary" data-table-choice-open{% if disabled %} disabled="disabled"{% endif %}>
             <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ button_label|trans({}, translation_domain) -}}
         </button>
         <span data-table-choice-selection>
             {%- for choice in selected_choices -%}
                 {%- set label = choice_translation_domain is same as(false) ? choice.label : choice.label|trans(choice.labelTranslationParameters, choice_translation_domain) -%}
-                <span class="badge text-bg-secondary d-inline-flex align-items-center gap-1" data-value="{{ choice.value }}" data-label="{{ label }}">
-                    <input type="hidden" name="{{ full_name }}" value="{{ choice.value }}">
-                    {{- label -}}
+                <span class="btn-group" data-value="{{ choice.value }}" data-label="{{ label }}">
+                    <span class="btn btn-secondary pe-none">
+                        {{- label -}}
+                        <input type="hidden" name="{{ full_name }}" value="{{ choice.value }}">
+                    </span>
                     {%- if not disabled -%}
-                        <button type="button" class="btn-close btn-close-white" aria-label="Remove" data-table-choice-remove></button>
+                        <button type="button" class="btn btn-secondary" aria-label="Remove" data-table-choice-remove><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                     {%- endif -%}
                 </span>
             {%- endfor -%}

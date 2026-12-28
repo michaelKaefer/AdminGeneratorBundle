@@ -189,31 +189,37 @@ function initializeTableChoice(field) {
 function readTableChoice(field) {
     return new Map(Array.from(
         field.querySelectorAll('[data-table-choice-selection] > [data-value]'),
-        badge => [badge.dataset.value, badge.dataset.label],
+        group => [group.dataset.value, group.dataset.label],
     ));
 }
 
 function writeTableChoice(field, selection) {
     field.querySelector('[data-table-choice-selection]').replaceChildren(...Array.from(selection, ([value, label]) => {
-        const badge = document.createElement('span');
-        badge.className = 'badge text-bg-secondary d-inline-flex align-items-center gap-1';
-        badge.dataset.value = value;
-        badge.dataset.label = label;
+        const group = document.createElement('span');
+        group.className = 'btn-group';
+        group.dataset.value = value;
+        group.dataset.label = label;
 
+        // The hidden input goes into the label, as .btn-group rounds its first and last child
         const input = document.createElement('input');
         input.type = 'hidden';
         input.name = field.dataset.name;
         input.value = value;
 
+        const text = document.createElement('span');
+        text.className = 'btn btn-secondary pe-none';
+        text.append(label, input);
+
         const remove = document.createElement('button');
         remove.type = 'button';
-        remove.className = 'btn-close btn-close-white';
+        remove.className = 'btn btn-secondary';
         remove.ariaLabel = 'Remove';
         remove.dataset.tableChoiceRemove = '';
+        remove.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
 
-        badge.append(input, label, remove);
+        group.append(text, remove);
 
-        return badge;
+        return group;
     }));
 
     field.dispatchEvent(new Event('change', {bubbles: true}));
