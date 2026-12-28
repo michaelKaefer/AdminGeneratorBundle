@@ -24,6 +24,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\ValueResolver;
 use Symfony\Component\Routing\Attribute\Route;
 
+use function Symfony\Component\String\u;
+
 final class ListController extends AbstractController
 {
     public function __construct(
@@ -88,20 +90,31 @@ final class ListController extends AbstractController
     /**
      * Builds the filter form of a class marked with AsFilter from its properties marked with FilterField.
      *
+     * The form gets the block prefix "filter_<entity>" (e.g. "filter_blog_post") and each field the block prefix
+     * "filter_<entity>_<field>" (e.g. "filter_blog_post_title"), so the filters of a single entity can be
+     * customized in form themes.
+     *
      * @param class-string $class
      */
     private function createFilterForm(string $class): FormInterface
     {
+        $reflectionClass = new \ReflectionClass($class);
+        $blockPrefix = 'filter_'.u($reflectionClass->getShortName())->snake();
+
         $builder = $this->container->get('form.factory')->createNamedBuilder('filter', FormType::class, null, [
             'method' => 'GET',
             'csrf_protection' => false,
+            'block_prefix' => $blockPrefix,
         ]);
 
-        foreach (new \ReflectionClass($class)->getProperties() as $property) {
+        foreach ($reflectionClass->getProperties() as $property) {
             foreach ($property->getAttributes(FilterField::class) as $attribute) {
                 /** @var FilterField $field */
                 $field = $attribute->newInstance();
-                $builder->add($field->name ?? $property->getName(), $field->type, $field->options);
+                $name = $field->name ?? $property->getName();
+                $builder->add($name, $field->type, $field->options + [
+                    'block_prefix' => $blockPrefix.'_'.u($name)->snake(),
+                ]);
             }
         }
 
