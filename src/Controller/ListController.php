@@ -5,7 +5,8 @@ namespace MichaelKaefer\AdminGeneratorBundle\Controller;
 use Doctrine\Persistence\ManagerRegistry;
 use Knp\Component\Pager\PaginatorInterface;
 use MichaelKaefer\AdminGeneratorBundle\ArgumentResolver\ObjectResolver;
-use MichaelKaefer\AdminGeneratorBundle\Attribute\FilterType;
+use MichaelKaefer\AdminGeneratorBundle\Attribute\AsFilter;
+use MichaelKaefer\AdminGeneratorBundle\Attribute\FilterField;
 use MichaelKaefer\AdminGeneratorBundle\Attribute\SingleInstance;
 use MichaelKaefer\AdminGeneratorBundle\Form\Type\TableChoiceType;
 use MichaelKaefer\AdminGeneratorBundle\Object\Translator;
@@ -15,7 +16,9 @@ use MichaelKaefer\Table\TableFactoryInterface;
 use MichaelKaefer\Table\TableViewFactoryInterface;
 use Spiriit\Bundle\FormFilterBundle\Filter\FilterBuilderUpdater;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\ValueResolver;
@@ -49,15 +52,8 @@ final class ListController extends AbstractController
         $queryBuilder = $repository->createQueryBuilder('o');
 
         $filterForm = null;
-        if ($attributes = new \ReflectionClass($class)->getAttributes(FilterType::class)) {
-            /** @var FilterType $instance */
-            $instance = $attributes[0]->newInstance();
-            $filterForm = $this->createForm($instance->class);
-            $filterForm->add('submit', SubmitType::class, [
-                'label' => 'filter.submit.label',
-                'translation_domain' => 'MichaelKaeferAdminGeneratorBundle',
-            ]);
-
+        if (new \ReflectionClass($class)->getAttributes(AsFilter::class)) {
+            $filterForm = $this->createFilterForm($class);
             $filterForm->handleRequest($request);
             $filterBuilderUpdater->addFilterConditions($filterForm, $queryBuilder);
         }
@@ -87,6 +83,34 @@ final class ListController extends AbstractController
             'table' => $table,
             'pagination' => $pagination,
         ]);
+    }
+
+    /**
+     * Builds the filter form of a class marked with AsFilter from its properties marked with FilterField.
+     *
+     * @param class-string $class
+     */
+    private function createFilterForm(string $class): FormInterface
+    {
+        $builder = $this->container->get('form.factory')->createNamedBuilder('filter', FormType::class, null, [
+            'method' => 'GET',
+            'csrf_protection' => false,
+        ]);
+
+        foreach (new \ReflectionClass($class)->getProperties() as $property) {
+            foreach ($property->getAttributes(FilterField::class) as $attribute) {
+                /** @var FilterField $field */
+                $field = $attribute->newInstance();
+                $builder->add($field->name ?? $property->getName(), $field->type, $field->options);
+            }
+        }
+
+        $builder->add('submit', SubmitType::class, [
+            'label' => 'filter.submit.label',
+            'translation_domain' => 'MichaelKaeferAdminGeneratorBundle',
+        ]);
+
+        return $builder->getForm();
     }
 
     /**
