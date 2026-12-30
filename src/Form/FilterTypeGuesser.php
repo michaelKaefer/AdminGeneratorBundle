@@ -21,6 +21,7 @@ use Symfony\Component\Form\FormTypeGuesserInterface;
 use Symfony\Component\Form\Guess\Guess;
 use Symfony\Component\Form\Guess\TypeGuess;
 use Symfony\Component\Form\Guess\ValueGuess;
+use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * Guesses the filter form type of a property from its Doctrine mapping, for the fields of a filter form that are
@@ -50,7 +51,8 @@ final readonly class FilterTypeGuesser implements FormTypeGuesserInterface
             return null;
         }
 
-        $label = ['label' => $this->translator->transProperty($class, $property)];
+        // Filter forms are laid out without labels
+        $label = ['label' => false];
 
         if ($classMetadata->hasAssociation($property)) {
             $associationMapping = $classMetadata->getAssociationMapping($property);
@@ -87,6 +89,11 @@ final readonly class FilterTypeGuesser implements FormTypeGuesserInterface
         return match ($fieldMapping->type) {
             Types::STRING, Types::ASCII_STRING, Types::TEXT, Types::GUID => new TypeGuess(TextFilterType::class, $label + [
                 'condition_pattern' => FilterOperands::STRING_CONTAINS,
+                'attr' => [
+                    'placeholder' => new TranslatableMessage('filter.text.placeholder', [
+                        '%property%' => $this->translator->transProperty($class, $property),
+                    ], self::TRANSLATION_DOMAIN),
+                ],
             ], Guess::HIGH_CONFIDENCE),
             Types::BOOLEAN => new TypeGuess(BooleanFilterType::class, $label, Guess::HIGH_CONFIDENCE),
             Types::SMALLINT, Types::INTEGER, Types::BIGINT, Types::SMALLFLOAT, Types::FLOAT, Types::DECIMAL => new TypeGuess(NumberRangeFilterType::class, $label + [

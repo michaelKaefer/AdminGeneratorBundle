@@ -73,13 +73,13 @@ final class FilterTypeGuesserTest extends TestCase
     }
 
     #[DataProvider('provideTypes')]
-    public function testGuessesTypeAndLabel(string $property, string $type): void
+    public function testGuessesTypeWithoutLabel(string $property, string $type): void
     {
         $guess = $this->guesser->guessType(Team::class, $property);
 
         self::assertNotNull($guess);
         self::assertSame($type, $guess->getType());
-        self::assertEquals(new TranslatableMessage('objects.'.Team::class.'.properties.'.$property, [], 'MichaelKaeferAdminGeneratorBundle'), $guess->getOptions()['label']);
+        self::assertFalse($guess->getOptions()['label']);
     }
 
     public function testGuessedOptionsAreAcceptedByTheFilterTypes(): void
@@ -96,6 +96,15 @@ final class FilterTypeGuesserTest extends TestCase
     public function testTextSearchesSubstrings(): void
     {
         self::assertSame(FilterOperands::STRING_CONTAINS, $this->guesser->guessType(Team::class, 'name')->getOptions()['condition_pattern']);
+    }
+
+    public function testTextHasAPlaceholderNamingTheProperty(): void
+    {
+        $placeholder = $this->guesser->guessType(Team::class, 'name')->getOptions()['attr']['placeholder'];
+
+        self::assertEquals(new TranslatableMessage('filter.text.placeholder', [
+            '%property%' => new TranslatableMessage('objects.'.Team::class.'.properties.name', [], 'MichaelKaeferAdminGeneratorBundle'),
+        ], 'MichaelKaeferAdminGeneratorBundle'), $placeholder);
     }
 
     public function testNumberRangeIsInclusive(): void
