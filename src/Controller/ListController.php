@@ -79,11 +79,17 @@ final class ListController extends AbstractController
 
         $table = $this->tableViewFactory->create($builder->getTable(), $rows);
 
+        $filterFormView = $filterForm?->createView();
+        if (null !== $filterFormView) {
+            // The link next to the submit button resets the filters
+            $filterFormView['submit']->vars['reset_url'] = $request->getBaseUrl().$request->getPathInfo();
+        }
+
         return $this->render('@MichaelKaeferAdminGenerator/list.html.twig', [
             'class' => $class,
             'object_name_singular' => $this->translator->transClass($class, true),
             'list' => $repository->findAll(),
-            'filter_form' => $filterForm?->createView(),
+            'filter_form' => $filterFormView,
             'table' => $table,
             'pagination' => $pagination,
         ]);
@@ -136,6 +142,7 @@ final class ListController extends AbstractController
         $builder->add('submit', SubmitType::class, [
             'label' => 'filter.submit.label',
             'translation_domain' => 'MichaelKaeferAdminGeneratorBundle',
+            'block_prefix' => 'filter_submit',
         ]);
 
         return $builder->getForm();

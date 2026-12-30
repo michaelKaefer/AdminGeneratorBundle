@@ -22,6 +22,10 @@
                 <source>filter.submit.label</source>
                 <target>Filter</target>
             </trans-unit>
+            <trans-unit id="filter.reset.label">
+                <source>filter.reset.label</source>
+                <target>Reset</target>
+            </trans-unit>
             <trans-unit id="filter.range.from">
                 <source>filter.range.from</source>
                 <target>from</target>
