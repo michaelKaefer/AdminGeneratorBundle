@@ -17,7 +17,13 @@ header .admin-nav a {
     padding-left: .75rem;
     padding-right: .75rem;
 }
-.admin-sidebar ul ul li {
+.admin-sidebar a,
+.admin-sidebar span {
+    display: block;
+    padding: .25rem .75rem;
+}
+.admin-sidebar ul ul {
+    margin-top: .25rem;
     padding-left: .75rem;
 }
 .admin-nav ul {
