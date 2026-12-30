@@ -34,6 +34,10 @@
                 <source>filter.text.placeholder</source>
                 <target>%property% suchen</target>
             </trans-unit>
+            <trans-unit id="list.count_of_total">
+                <source>list.count_of_total</source>
+                <target>%count% von %total%</target>
+            </trans-unit>
             <trans-unit id="delete.confirm_message">
                 <source>delete.confirm_message</source>
                 <target>Soll das wirklich gelöscht werden?</target>

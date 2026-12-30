@@ -102,16 +102,37 @@ async function loadFilterResults(form, search) {
         return;
     }
 
-    const newResults = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-filter-results]');
-    if (!results || !newResults) {
+    const newResults = replaceFilterResults(document, new DOMParser().parseFromString(html, 'text/html'));
+    if (!newResults) {
         location.assign(url);
 
         return;
     }
 
-    results.replaceWith(newResults);
     history.replaceState(history.state, '', url);
     adminGeneratorInitForm(newResults);
+}
+
+/**
+ * Replaces the results and the count (next to the heading) of a filtered list in root with those in doc. Returns the
+ * new results, or null if root or doc has no results.
+ */
+function replaceFilterResults(root, doc, beforeReplace = null) {
+    const results = root.querySelector('[data-filter-results]');
+    const newResults = doc.querySelector('[data-filter-results]');
+    if (!results || !newResults) {
+        return null;
+    }
+
+    beforeReplace?.(results);
+    results.replaceWith(newResults);
+
+    const newCount = doc.querySelector('[data-filter-count]');
+    if (newCount) {
+        root.querySelector('[data-filter-count]')?.replaceWith(newCount);
+    }
+
+    return newResults;
 }
 
 function initializeCollectionAddButton(button) {
@@ -425,17 +446,16 @@ function createAdminGeneratorPicker() {
             onSuccess?.();
         }
 
-        const results = onlyResults ? body.querySelector('[data-filter-results]') : null;
-        const newResults = results
-            ? new DOMParser().parseFromString(html, 'text/html').querySelector('[data-filter-results]')
+        const newResults = onlyResults
+            ? replaceFilterResults(body, new DOMParser().parseFromString(html, 'text/html'), results => {
+                window.tinymce?.get()
+                    .filter(editor => results.contains(editor.getElement()))
+                    .forEach(editor => editor.remove());
+            })
             : null;
 
         let initialized = body;
         if (newResults) {
-            window.tinymce?.get()
-                .filter(editor => results.contains(editor.getElement()))
-                .forEach(editor => editor.remove());
-            results.replaceWith(newResults);
             initialized = newResults;
         } else {
             removeEditors();
