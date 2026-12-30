@@ -72,6 +72,7 @@ header .admin-nav a {
     padding-right: 1rem;
 }
 .admin-list .pagination {
+    justify-content: center;
     margin: 0;
     padding: 1rem;
     border-top: var(--bs-border-width) solid var(--bs-border-color);
