@@ -17,6 +17,7 @@ use MichaelKaefer\Table\TableFactoryInterface;
 use MichaelKaefer\Table\TableViewFactoryInterface;
 use Spiriit\Bundle\FormFilterBundle\Filter\FilterBuilderUpdater;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\Extension\Core\Type\ButtonType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -78,13 +79,16 @@ final class ListController extends AbstractController
 
         $table = $this->tableViewFactory->create($builder->getTable(), $rows);
 
+        $filterFormView = $filterForm?->createView();
+        if (null !== $filterFormView) {
+            $filterFormView['reset']->vars['reset_url'] = $request->getBaseUrl().$request->getPathInfo();
+        }
+
         return $this->render('@MichaelKaeferAdminGenerator/list.html.twig', [
             'class' => $class,
             'object_name_singular' => $this->translator->transClass($class, true),
             'list' => $repository->findAll(),
-            'filter_form' => $filterForm?->createView(),
-            // The link next to the filters resets them
-            'filter_reset_url' => $request->getBaseUrl().$request->getPathInfo(),
+            'filter_form' => $filterFormView,
             'table' => $table,
             'pagination' => $pagination,
         ]);
@@ -135,6 +139,13 @@ final class ListController extends AbstractController
                 ]);
             }
         }
+
+        // A link resetting the filters, a child of the form so form layouts can place it among the fields
+        $builder->add('reset', ButtonType::class, [
+            'label' => 'filter.reset.label',
+            'translation_domain' => 'MichaelKaeferAdminGeneratorBundle',
+            'block_prefix' => 'filter_reset',
+        ]);
 
         return $builder->getForm();
     }

@@ -18,14 +18,7 @@
 {% block section %}
     {% if filter_form %}
         {#- No submit button: js/form.js applies the filters while they are changed -#}
-        {{ form_start(filter_form) }}
-            {{ form_widget(filter_form) }}
-            <div class="mb-3">
-                <a href="{{ filter_reset_url }}" class="btn btn-outline-secondary">
-                    {{- 'filter.reset.label'|trans -}}
-                </a>
-            </div>
-        {{ form_end(filter_form) }}
+        {{ form(filter_form) }}
 
         <script>
             {% include '@MichaelKaeferAdminGenerator/js/form.js' %}

@@ -12,6 +12,15 @@
     {{- block('submit_widget') -}}
 {%- endblock delete_widget %}
 
+{#- The link resetting the filters of a filter form (see ListController), which has no submit button -#}
+{%- block filter_reset_row -%}
+    <div{% with {attr: row_attr|merge({class: row_attr.class|default('mb-3')})} %}{{ block('attributes') }}{% endwith %}>
+        <a href="{{ reset_url }}" class="btn btn-outline-secondary">
+            {{- translation_domain is same as(false) ? label : label|trans({}, translation_domain) -}}
+        </a>
+    </div>
+{%- endblock filter_reset_row %}
+
 {% block collection_widget %}
     {{ parent() }}
 
