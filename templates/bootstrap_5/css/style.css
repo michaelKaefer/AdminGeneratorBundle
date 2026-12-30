@@ -3,6 +3,16 @@
     min-width: 15rem;
 }
 @media (min-width: 768px) {
+    /* The sidebar keeps its full height (background, border); its menu stays visible between the sticky header
+       and footer and scrolls on its own when it is longer than the space between them (1rem: the sidebar's padding, py-3) */
+    .admin-sidebar > ul {
+        position: sticky;
+        top: calc(var(--admin-header-height, 3.5rem) + 1rem);
+        flex-wrap: nowrap;
+        max-height: calc(100vh - var(--admin-header-height, 3.5rem) - var(--admin-footer-height, 2.5rem) - 2rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
     .border-end-md {
         border-right: var(--bs-border-width) solid var(--bs-border-color) !important;
         border-bottom: 0 !important;
