@@ -43,3 +43,36 @@ header .admin-nav a {
     font-weight: 600;
     color: var(--bs-primary);
 }
+
+/* List: the filters and the results share one border */
+.admin-list {
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius-lg);
+    overflow: hidden;
+}
+.admin-list > form {
+    border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+.admin-list > form fieldset {
+    margin: 0 !important;
+    padding-bottom: 0 !important; /* the fields keep their bottom margin */
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+.admin-list table {
+    margin-bottom: 0;
+}
+.admin-list table > :last-child > tr:last-child > * {
+    border-bottom-width: 0;
+}
+.admin-list table tr > :first-child {
+    padding-left: 1rem;
+}
+.admin-list table tr > :last-child {
+    padding-right: 1rem;
+}
+.admin-list .pagination {
+    margin: 0;
+    padding: 1rem;
+    border-top: var(--bs-border-width) solid var(--bs-border-color);
+}

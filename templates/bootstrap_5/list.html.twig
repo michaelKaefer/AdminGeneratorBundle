@@ -24,19 +24,22 @@
 {% endblock %}
 
 {% block section %}
-    {% if filter_form %}
-        {#- No submit button: js/form.js applies the filters while they are changed -#}
-        {{ form(filter_form) }}
+    {#- The filters and the results share one border (see css/style.css) -#}
+    <div class="admin-list">
+        {% if filter_form %}
+            {#- No submit button: js/form.js applies the filters while they are changed -#}
+            {{ form(filter_form) }}
 
-        <script>
-            {% include '@MichaelKaeferAdminGenerator/js/form.js' %}
-        </script>
-    {% endif %}
-    {#- Replaced by js/form.js when the filters change -#}
-    <div data-filter-results>
-        <div class="table-responsive">
-            {{ table(table) }}
+            <script>
+                {% include '@MichaelKaeferAdminGenerator/js/form.js' %}
+            </script>
+        {% endif %}
+        {#- Replaced by js/form.js when the filters change -#}
+        <div data-filter-results>
+            <div class="table-responsive">
+                {{ table(table) }}
+            </div>
+            {{ knp_pagination_render(pagination, '@KnpPaginator/Pagination/bootstrap_v5_pagination.html.twig') }}
         </div>
-        {{ knp_pagination_render(pagination, '@KnpPaginator/Pagination/bootstrap_v5_pagination.html.twig') }}
     </div>
 {% endblock %}
