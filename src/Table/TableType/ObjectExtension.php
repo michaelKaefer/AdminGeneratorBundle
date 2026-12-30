@@ -15,6 +15,8 @@ use MichaelKaefer\Table\AbstractTableTypeExtension;
 use MichaelKaefer\Table\ColumnType\CollectionType;
 use MichaelKaefer\Table\TableBuilder;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 
 class ObjectExtension extends AbstractTableTypeExtension
 {
@@ -27,6 +29,11 @@ class ObjectExtension extends AbstractTableTypeExtension
         foreach ($this->objectProvider->provide() as $class) {
             yield $class;
         }
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefault('empty_message', new TranslatableMessage('list.empty', [], 'MichaelKaeferAdminGeneratorBundle'));
     }
 
     public function buildTable(TableBuilder $builder, array $options): void

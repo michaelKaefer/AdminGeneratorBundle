@@ -38,6 +38,10 @@
                 <source>list.count_of_total</source>
                 <target>%count% of %total%</target>
             </trans-unit>
+            <trans-unit id="list.empty">
+                <source>list.empty</source>
+                <target>No entries found.</target>
+            </trans-unit>
             <trans-unit id="delete.confirm_message">
                 <source>delete.confirm_message</source>
                 <target>Do you really want to delete this?</target>
