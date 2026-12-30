@@ -22,6 +22,21 @@ header .admin-nav a {
     display: block;
     padding: .25rem .75rem;
 }
+.admin-sidebar a {
+    color: var(--bs-body-color);
+}
+/* Parent items without a link are group headings, not links */
+.admin-sidebar span {
+    margin-top: .75rem;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+}
+.admin-sidebar > ul > li:first-child > span {
+    margin-top: 0;
+}
 .admin-sidebar ul ul {
     margin-top: .25rem;
     padding-left: .75rem;
