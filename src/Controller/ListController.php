@@ -8,6 +8,7 @@ use MichaelKaefer\AdminGeneratorBundle\ArgumentResolver\ObjectResolver;
 use MichaelKaefer\AdminGeneratorBundle\Attribute\AsFilter;
 use MichaelKaefer\AdminGeneratorBundle\Attribute\FilterField;
 use MichaelKaefer\AdminGeneratorBundle\Attribute\SingleInstance;
+use MichaelKaefer\AdminGeneratorBundle\Form\FilterTypeGuesser;
 use MichaelKaefer\AdminGeneratorBundle\Form\Type\TableChoiceType;
 use MichaelKaefer\AdminGeneratorBundle\Object\Translator;
 use MichaelKaefer\AdminGeneratorBundle\Table\ColumnType\SelectionType;
@@ -34,6 +35,7 @@ final class ListController extends AbstractController
         private readonly TableFactoryInterface $tableFactory,
         private readonly TableViewFactoryInterface $tableViewFactory,
         private readonly PaginatorInterface $paginator,
+        private readonly FilterTypeGuesser $filterTypeGuesser,
     ) {
     }
 
@@ -94,6 +96,9 @@ final class ListController extends AbstractController
      * "filter_<entity>_<field>" (e.g. "filter_blog_post_title"), so the filters of a single entity can be
      * customized in form themes.
      *
+     * A field without a type gets the type and options guessed by the FilterTypeGuesser from the Doctrine mapping of
+     * its property; the options of the field replace the guessed options of the same name.
+     *
      * @param class-string $class
      */
     private function createFilterForm(string $class): FormInterface
@@ -112,7 +117,17 @@ final class ListController extends AbstractController
                 /** @var FilterField $field */
                 $field = $attribute->newInstance();
                 $name = $field->name ?? $property->getName();
-                $builder->add($name, $field->type, $field->options + [
+                $type = $field->type;
+                $options = $field->options;
+
+                if (null === $type) {
+                    $guess = $this->filterTypeGuesser->guessType($class, $property->getName())
+                        ?? throw new \LogicException(\sprintf('The filter type of the property "%s::$%s" cannot be guessed, set it in the FilterField attribute.', $class, $property->getName()));
+                    $type = $guess->getType();
+                    $options += $guess->getOptions();
+                }
+
+                $builder->add($name, $type, $options + [
                     'block_prefix' => $blockPrefix.'_'.u($name)->snake(),
                 ]);
             }

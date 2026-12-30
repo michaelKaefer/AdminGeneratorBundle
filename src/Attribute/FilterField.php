@@ -9,12 +9,14 @@ namespace MichaelKaefer\AdminGeneratorBundle\Attribute;
 class FilterField
 {
     /**
-     * @param class-string         $type    The form type of the field
-     * @param array<string, mixed> $options The options of the field
+     * @param class-string|null    $type    The form type of the field, guessed from the Doctrine mapping of the
+     *                                      property if null
+     * @param array<string, mixed> $options The options of the field, they replace the guessed options of the same
+     *                                      name
      * @param string|null          $name    The name of the field, defaults to the property name
      */
     public function __construct(
-        public string $type,
+        public ?string $type = null,
         public array $options = [],
         public ?string $name = null,
     ) {

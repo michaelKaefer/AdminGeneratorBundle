@@ -10,6 +10,7 @@ use MichaelKaefer\AdminGeneratorBundle\Controller\EditController;
 use MichaelKaefer\AdminGeneratorBundle\Controller\ListController;
 use MichaelKaefer\AdminGeneratorBundle\Controller\MediaController;
 use MichaelKaefer\AdminGeneratorBundle\Form\AsFormTypeTypeGuesser;
+use MichaelKaefer\AdminGeneratorBundle\Form\FilterTypeGuesser;
 use MichaelKaefer\AdminGeneratorBundle\Form\Extension\AddGlobalEntryOptionsInPolymorphicCollectionsExtension;
 use MichaelKaefer\AdminGeneratorBundle\Form\Extension\AddHtmlDataAttributeContainingTheFormTypeExtension;
 use MichaelKaefer\AdminGeneratorBundle\Form\Extension\FilterEntryTypesInPolymorphicCollectionsExtension;
@@ -97,6 +98,9 @@ return static function (ContainerConfigurator $container) {
         ->set(AsFormTypeTypeGuesser::class)
             ->autowire()
             ->tag('form.type_guesser')
+
+        ->set(FilterTypeGuesser::class)
+            ->autowire()
 
         ->set(ObjectsMenuBuilder::class)
             ->arg(0, param('admin_generator.menu.admin_generator_objects_menu.order'))
