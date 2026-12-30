@@ -8,6 +8,7 @@ use MichaelKaefer\AdminGeneratorBundle\Attribute\AsMenuItem;
 use MichaelKaefer\AdminGeneratorBundle\Attribute\SingleInstance;
 use MichaelKaefer\AdminGeneratorBundle\Event\ConfigureMenuEvent;
 use MichaelKaefer\AdminGeneratorBundle\Object\MenuItemFactory;
+use MichaelKaefer\AdminGeneratorBundle\Object\PathGeneratorInterface;
 use MichaelKaefer\AdminGeneratorBundle\Object\ProviderInterface;
 use MichaelKaefer\AdminGeneratorBundle\Object\Translator;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -23,6 +24,7 @@ final readonly class ObjectsMenuBuilder
         private readonly Translator $translator,
         private MenuItemFactory $menuItemFactory,
         private EventDispatcherInterface $eventDispatcher,
+        private PathGeneratorInterface $pathGenerator,
     ) {
     }
 
@@ -57,6 +59,12 @@ final readonly class ObjectsMenuBuilder
                             : 'admin_generator_list',
                         $class,
                     );
+
+                    // Current on every page of the class (list, detail, edit, create, ...), not only on the linked one
+                    $menuItem->setExtra('routes', [[
+                        'pattern' => '/^admin_generator_/',
+                        'parameters' => ['class' => $this->pathGenerator->generate($class)],
+                    ]]);
 
                     if ($instance->icon) {
                         $menuItem->setExtra('icon', $instance->icon);

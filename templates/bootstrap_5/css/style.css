@@ -1,7 +1,5 @@
 /* Sidebar: Rand rechts erst ab md (darunter liegt sie über dem Inhalt) */
 .admin-sidebar {
-    display: flex;
-    flex-direction: column;
     min-width: 15rem;
 }
 @media (min-width: 768px) {
@@ -12,9 +10,6 @@
 }
 .admin-sidebar ul {
     flex-direction: column;
-}
-.admin-sidebar > ul {
-    flex-grow: 1;
 }
 
 /* Menu */
@@ -59,16 +54,11 @@ header .admin-nav a {
     margin-top: .25rem;
     padding-left: 0; /* the pills span the full width, the link text aligns with the heading */
 }
-/* Groups apart at the bottom (see admin_generator_objects_menu_bottom): no heading, a line above */
+/* Groups set apart after the others (see admin_generator_objects_menu_bottom): no heading, a line above */
 .admin-sidebar .admin-menu-bottom {
-    margin-top: 1rem;
+    margin-top: 1.5rem;
     padding-top: .75rem;
     border-top: var(--bs-border-width) solid var(--bs-border-color);
-}
-@media (min-width: 768px) {
-    .admin-sidebar .admin-menu-bottom {
-        margin-top: auto;
-    }
 }
 /* Only the first bottom group gets the line */
 .admin-sidebar .admin-menu-bottom ~ .admin-menu-bottom {
