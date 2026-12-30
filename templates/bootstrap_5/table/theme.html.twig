@@ -8,6 +8,15 @@
     </a>
 {%- endblock link_cell -%}
 
+{#- Each entry of a collection (e.g. categories, tags) as a pill -#}
+{%- block collection_cell -%}
+    <ul class="admin-pills">
+        {%- for cell in value -%}
+            <li>{{- block('cell_content') -}}</li>
+        {%- endfor -%}
+    </ul>
+{%- endblock collection_cell -%}
+
 {%- block menu_link_cell -%}
     {%- if value.icon -%}
         <a href="{{ value.target }}" class="btn btn-sm btn-link link-secondary" title="{{ value.label }}" aria-label="{{ value.label }}"{% with { attr: link_attr } %}{{ block('attributes') }}{% endwith %}>
