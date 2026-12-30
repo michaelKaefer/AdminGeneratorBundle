@@ -4,8 +4,9 @@
 }
 @media (min-width: 768px) {
     /* The sidebar keeps its full height (background, border); its menu stays visible between the sticky header
-       and footer and scrolls on its own when it is longer than the space between them (1rem: the sidebar's padding, py-3) */
-    .admin-sidebar > ul {
+       and footer and scrolls on its own when it is longer than the space between them (1rem: the sidebar's padding, py-3).
+       .admin-nav in the selector: it has to win over the flex-wrap of ".admin-nav ul" below, else the menu wraps into a second column */
+    .admin-nav.admin-sidebar > ul {
         position: sticky;
         top: calc(var(--admin-header-height, 3.5rem) + 1rem);
         flex-wrap: nowrap;
