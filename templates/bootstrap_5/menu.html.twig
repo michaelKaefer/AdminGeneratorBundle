@@ -1,0 +1,9 @@
+{% extends '@KnpMenu/menu.html.twig' %}
+
+{#- Items may carry a ux-icons name in the "icon" extra (see AsMenuItem) -#}
+{% block label %}
+    {%- if item.extra('icon') -%}
+        {{ ux_icon(item.extra('icon'), {'aria-hidden': 'true', class: 'admin-menu-icon'}) }}
+    {%- endif -%}
+    {{ parent() }}
+{% endblock %}

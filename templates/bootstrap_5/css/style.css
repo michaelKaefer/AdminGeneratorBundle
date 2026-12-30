@@ -1,6 +1,8 @@
 /* Sidebar: Rand rechts erst ab md (darunter liegt sie über dem Inhalt) */
 .admin-sidebar {
-    min-width: 12rem;
+    display: flex;
+    flex-direction: column;
+    min-width: 15rem;
 }
 @media (min-width: 768px) {
     .border-end-md {
@@ -11,35 +13,79 @@
 .admin-sidebar ul {
     flex-direction: column;
 }
+.admin-sidebar > ul {
+    flex-grow: 1;
+}
 
 /* Menu */
 header .admin-nav a {
     padding-left: .75rem;
     padding-right: .75rem;
 }
-.admin-sidebar a,
-.admin-sidebar span {
-    display: block;
-    padding: .25rem .75rem;
+.admin-sidebar li > a,
+.admin-sidebar li > span {
+    padding: .375rem .75rem;
 }
-.admin-sidebar a {
+/* Links: icon and label side by side */
+.admin-sidebar li > a {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    font-size: .9375rem;
     color: var(--bs-body-color);
+    border-radius: var(--bs-border-radius-lg);
+}
+.admin-menu-icon {
+    flex-shrink: 0;
+    font-size: 1rem;
+    color: var(--bs-secondary-color);
+}
+.admin-sidebar .current > a .admin-menu-icon {
+    color: inherit;
 }
 /* Parent items without a link are group headings, not links */
-.admin-sidebar span {
-    margin-top: .75rem;
-    font-size: .75rem;
+.admin-sidebar li > span {
+    display: block;
+    margin-top: 1rem;
+    font-size: .8125rem;
     font-weight: 600;
-    letter-spacing: .05em;
-    text-transform: uppercase;
     color: var(--bs-secondary-color);
 }
 .admin-sidebar > ul > li:first-child > span {
     margin-top: 0;
 }
 .admin-sidebar ul ul {
+    gap: 2px;
     margin-top: .25rem;
-    padding-left: .75rem;
+    padding-left: 0; /* the pills span the full width, the link text aligns with the heading */
+}
+/* Groups apart at the bottom (see admin_generator_objects_menu_bottom): no heading, a line above */
+.admin-sidebar .admin-menu-bottom {
+    margin-top: 1rem;
+    padding-top: .75rem;
+    border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+@media (min-width: 768px) {
+    .admin-sidebar .admin-menu-bottom {
+        margin-top: auto;
+    }
+}
+/* Only the first bottom group gets the line */
+.admin-sidebar .admin-menu-bottom ~ .admin-menu-bottom {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+.admin-sidebar .admin-menu-bottom > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.admin-sidebar .admin-menu-bottom > ul {
+    margin-top: 0;
 }
 .admin-nav ul {
     display: flex;
@@ -63,6 +109,15 @@ header .admin-nav a {
 .admin-nav .current_ancestor > a {
     font-weight: 600;
     color: var(--bs-primary);
+}
+/* Sidebar: the current entry as a light blue pill */
+.admin-sidebar .current > a {
+    color: var(--bs-primary-text-emphasis);
+    background-color: var(--bs-primary-bg-subtle);
+}
+.admin-sidebar .current > a:hover,
+.admin-sidebar .current > a:focus-visible {
+    background-color: var(--bs-primary-border-subtle);
 }
 
 /* List: the filters and the results share one border */

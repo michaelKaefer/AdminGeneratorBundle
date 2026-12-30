@@ -16,6 +16,8 @@ final readonly class ObjectsMenuBuilder
 {
     public function __construct(
         private array $order,
+        /** @var list<string> Groups shown apart at the bottom of the menu */
+        private array $bottom,
         private FactoryInterface $factory,
         private ProviderInterface $objectProvider,
         private readonly Translator $translator,
@@ -56,6 +58,10 @@ final readonly class ObjectsMenuBuilder
                         $class,
                     );
 
+                    if ($instance->icon) {
+                        $menuItem->setExtra('icon', $instance->icon);
+                    }
+
                     $order[$parent->getName()][$instance->priority ?? 0][] = $menuItem->getName();
 
                     $parent->addChild($menuItem);
@@ -66,6 +72,10 @@ final readonly class ObjectsMenuBuilder
         $menu->reorderChildren($this->order);
 
         $this->reorderChildren($menu, $order);
+
+        foreach ($this->bottom as $name) {
+            $menu->getChild($name)?->setAttribute('class', 'admin-menu-bottom');
+        }
 
         $this->eventDispatcher->dispatch(new ConfigureMenuEvent('admin_generator_objects_menu', $menu));
 

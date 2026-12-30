@@ -108,6 +108,7 @@ return static function (ContainerConfigurator $container) {
 
         ->set(ObjectsMenuBuilder::class)
             ->arg(0, param('admin_generator.menu.admin_generator_objects_menu.order'))
+            ->arg(1, param('admin_generator.menu.admin_generator_objects_menu.bottom'))
             ->autowire()
             ->tag('knp_menu.menu_builder', [
                 'method' => 'build',

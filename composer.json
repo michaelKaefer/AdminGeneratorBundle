@@ -18,7 +18,8 @@
         "league/flysystem-bundle": "^3.7",
         "knplabs/knp-paginator-bundle": "^6.11",
         "spiriitlabs/form-filter-bundle": "^12.3",
-        "symfony/doctrine-bridge": "^8.0"
+        "symfony/doctrine-bridge": "^8.0",
+        "symfony/ux-icons": "^3.9"
     },
     "autoload": {
         "psr-4": {

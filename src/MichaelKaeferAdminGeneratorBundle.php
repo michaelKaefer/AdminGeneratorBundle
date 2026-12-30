@@ -20,6 +20,11 @@ final class MichaelKaeferAdminGeneratorBundle extends AbstractBundle
                             ->scalarPrototype()->end()
                             ->defaultValue([])
                         ->end()
+                        ->arrayNode('admin_generator_objects_menu_bottom')
+                            ->info('Groups of the objects menu shown apart at its bottom')
+                            ->scalarPrototype()->end()
+                            ->defaultValue([])
+                        ->end()
                     ->end()
                 ->end()
             ->end()
@@ -29,6 +34,7 @@ final class MichaelKaeferAdminGeneratorBundle extends AbstractBundle
     public function loadExtension(array $config, ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
         $container->setParameter('admin_generator.menu.admin_generator_objects_menu.order', $config['menu']['admin_generator_objects_menu'] ?? []);
+        $container->setParameter('admin_generator.menu.admin_generator_objects_menu.bottom', $config['menu']['admin_generator_objects_menu_bottom'] ?? []);
 
         $configurator->import('../config/services.php');
     }
