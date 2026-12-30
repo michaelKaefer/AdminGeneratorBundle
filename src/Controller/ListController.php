@@ -18,7 +18,6 @@ use MichaelKaefer\Table\TableViewFactoryInterface;
 use Spiriit\Bundle\FormFilterBundle\Filter\FilterBuilderUpdater;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -79,17 +78,13 @@ final class ListController extends AbstractController
 
         $table = $this->tableViewFactory->create($builder->getTable(), $rows);
 
-        $filterFormView = $filterForm?->createView();
-        if (null !== $filterFormView) {
-            // The link next to the submit button resets the filters
-            $filterFormView['submit']->vars['reset_url'] = $request->getBaseUrl().$request->getPathInfo();
-        }
-
         return $this->render('@MichaelKaeferAdminGenerator/list.html.twig', [
             'class' => $class,
             'object_name_singular' => $this->translator->transClass($class, true),
             'list' => $repository->findAll(),
-            'filter_form' => $filterFormView,
+            'filter_form' => $filterForm?->createView(),
+            // The link next to the filters resets them
+            'filter_reset_url' => $request->getBaseUrl().$request->getPathInfo(),
             'table' => $table,
             'pagination' => $pagination,
         ]);
@@ -112,10 +107,12 @@ final class ListController extends AbstractController
         $reflectionClass = new \ReflectionClass($class);
         $blockPrefix = 'filter_'.u($reflectionClass->getShortName())->snake();
 
+        // Without a submit button: js/form.js applies the filters while they are changed
         $builder = $this->container->get('form.factory')->createNamedBuilder('filter', FormType::class, null, [
             'method' => 'GET',
             'csrf_protection' => false,
             'block_prefix' => $blockPrefix,
+            'attr' => ['data-filter-form' => ''],
         ]);
 
         foreach ($reflectionClass->getProperties() as $property) {
@@ -138,12 +135,6 @@ final class ListController extends AbstractController
                 ]);
             }
         }
-
-        $builder->add('submit', SubmitType::class, [
-            'label' => 'filter.submit.label',
-            'translation_domain' => 'MichaelKaeferAdminGeneratorBundle',
-            'block_prefix' => 'filter_submit',
-        ]);
 
         return $builder->getForm();
     }

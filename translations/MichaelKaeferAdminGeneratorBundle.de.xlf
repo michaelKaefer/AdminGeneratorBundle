@@ -18,10 +18,6 @@
                 <source>menu.list_item.detail</source>
                 <target>Details</target>
             </trans-unit>
-            <trans-unit id="filter.submit.label">
-                <source>filter.submit.label</source>
-                <target>Filtern</target>
-            </trans-unit>
             <trans-unit id="filter.reset.label">
                 <source>filter.reset.label</source>
                 <target>Zurücksetzen</target>

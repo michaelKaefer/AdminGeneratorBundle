@@ -17,15 +17,26 @@
 
 {% block section %}
     {% if filter_form %}
-        {{ form(filter_form) }}
+        {#- No submit button: js/form.js applies the filters while they are changed -#}
+        {{ form_start(filter_form) }}
+            {{ form_widget(filter_form) }}
+            <div class="mb-3">
+                <a href="{{ filter_reset_url }}" class="btn btn-outline-secondary">
+                    {{- 'filter.reset.label'|trans -}}
+                </a>
+            </div>
+        {{ form_end(filter_form) }}
 
         <script>
             {% include '@MichaelKaeferAdminGenerator/js/form.js' %}
         </script>
     {% endif %}
-    <div class="mb-3"><small>{{ pagination.getTotalItemCount }} Treffer</small></div>
-    <div class="table-responsive">
-        {{ table(table) }}
+    {#- Replaced by js/form.js when the filters change -#}
+    <div data-filter-results>
+        <div class="mb-3"><small>{{ pagination.getTotalItemCount }} Treffer</small></div>
+        <div class="table-responsive">
+            {{ table(table) }}
+        </div>
+        {{ knp_pagination_render(pagination, '@KnpPaginator/Pagination/bootstrap_v5_pagination.html.twig') }}
     </div>
-    {{ knp_pagination_render(pagination, '@KnpPaginator/Pagination/bootstrap_v5_pagination.html.twig') }}
 {% endblock %}

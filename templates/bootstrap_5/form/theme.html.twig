@@ -12,18 +12,6 @@
     {{- block('submit_widget') -}}
 {%- endblock delete_widget %}
 
-{#- The submit button of a filter form with a link resetting the filters -#}
-{%- block filter_submit_row -%}
-    <div{% with {attr: row_attr|merge({class: (row_attr.class|default('mb-3') ~ ' d-flex gap-2')|trim})} %}{{ block('attributes') }}{% endwith %}>
-        {{- form_widget(form) -}}
-        {%- if reset_url is defined -%}
-            <a href="{{ reset_url }}" class="btn btn-outline-secondary">
-                {{- 'filter.reset.label'|trans({}, 'MichaelKaeferAdminGeneratorBundle') -}}
-            </a>
-        {%- endif -%}
-    </div>
-{%- endblock filter_submit_row %}
-
 {% block collection_widget %}
     {{ parent() }}
 

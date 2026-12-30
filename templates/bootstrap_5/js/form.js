@@ -18,6 +18,100 @@ function adminGeneratorInitForm(root) {
     root.querySelectorAll('[data-preview] > input[type="hidden"]').forEach(initializeMediaPreview);
 
     root.querySelectorAll('[data-table-choice]').forEach(initializeTableChoice);
+
+    root.querySelectorAll('form[data-filter-form]').forEach(initializeFilterForm);
+}
+
+/**
+ * Applies the filters while they are changed, as the filter form has no submit button. Typing is debounced.
+ *
+ * Dispatches the cancelable event "admin-generator:filter" with the query string as detail.search; the modal of a
+ * table choice handles it itself. Otherwise only the results are replaced, so the focus stays in the filter form.
+ */
+function initializeFilterForm(form) {
+    let timeout = null;
+    let lastSearch = filterFormSearch(form);
+
+    function apply() {
+        clearTimeout(timeout);
+
+        const search = filterFormSearch(form);
+        if (search === lastSearch) {
+            return;
+        }
+        lastSearch = search;
+
+        const event = new CustomEvent('admin-generator:filter', {bubbles: true, cancelable: true, detail: {search}});
+        if (form.dispatchEvent(event)) {
+            loadFilterResults(form, search);
+        }
+    }
+
+    form.addEventListener('input', () => {
+        clearTimeout(timeout);
+        timeout = setTimeout(apply, 300);
+    });
+
+    // E.g. a select or a table choice
+    form.addEventListener('change', apply);
+
+    // Enter in a text field
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        apply();
+    });
+}
+
+/**
+ * The query string of the filter form without empty values (and without a page, so the results start on page 1).
+ */
+function filterFormSearch(form) {
+    const params = new URLSearchParams();
+
+    for (const [name, value] of new FormData(form)) {
+        if ('' !== value) {
+            params.append(name, value);
+        }
+    }
+
+    return params.toString();
+}
+
+let filterResultsRequest = null;
+
+async function loadFilterResults(form, search) {
+    const results = document.querySelector('[data-filter-results]');
+    const url = new URL(location.href);
+    url.search = search;
+
+    filterResultsRequest?.abort();
+    const request = filterResultsRequest = new AbortController();
+
+    results?.classList.add('opacity-50');
+
+    let html;
+    try {
+        const response = await fetch(url, {signal: request.signal, cache: 'no-store'});
+        html = await response.text();
+    } catch (error) {
+        if ('AbortError' !== error.name) {
+            // Falls back to loading the whole page
+            location.assign(url);
+        }
+
+        return;
+    }
+
+    const newResults = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-filter-results]');
+    if (!results || !newResults) {
+        location.assign(url);
+
+        return;
+    }
+
+    results.replaceWith(newResults);
+    history.replaceState(history.state, '', url);
+    adminGeneratorInitForm(newResults);
 }
 
 function initializeCollectionAddButton(button) {
@@ -178,12 +272,6 @@ function initializeTableChoice(field) {
             field.dispatchEvent(new Event('change', {bubbles: true}));
         }
     });
-
-    // In a filter form, a changed selection is applied at once
-    const form = field.closest('form');
-    if ('get' === form?.method) {
-        field.addEventListener('change', () => form.requestSubmit());
-    }
 }
 
 function readTableChoice(field) {
@@ -288,10 +376,16 @@ function createAdminGeneratorPicker() {
             .forEach(editor => editor.remove());
     }
 
-    async function load(url, options = {}, remember = true, onSuccess = null) {
+    /**
+     * Loads url into the modal. With onlyResults, only the results of a list are replaced (if the page has them),
+     * so the focus stays in its filter form.
+     */
+    async function load(url, options = {}, remember = true, onSuccess = null, onlyResults = false) {
         const request = ++requests;
-        body.inert = true;
-        body.classList.add('opacity-50');
+        // While filtering, the filter form stays usable and keeps the focus
+        const loading = (onlyResults && body.querySelector('[data-filter-results]')) || body;
+        loading.inert = loading === body;
+        loading.classList.add('opacity-50');
 
         let response;
         let html;
@@ -309,7 +403,7 @@ function createAdminGeneratorPicker() {
         } catch (error) {
             if (request === requests) {
                 body.inert = false;
-                body.classList.remove('opacity-50');
+                loading.classList.remove('opacity-50');
                 body.insertAdjacentHTML('afterbegin', '<div class="alert alert-danger">Loading failed.</div>');
             }
 
@@ -331,11 +425,25 @@ function createAdminGeneratorPicker() {
             onSuccess?.();
         }
 
-        removeEditors();
-        body.innerHTML = html;
+        const results = onlyResults ? body.querySelector('[data-filter-results]') : null;
+        const newResults = results
+            ? new DOMParser().parseFromString(html, 'text/html').querySelector('[data-filter-results]')
+            : null;
+
+        let initialized = body;
+        if (newResults) {
+            window.tinymce?.get()
+                .filter(editor => results.contains(editor.getElement()))
+                .forEach(editor => editor.remove());
+            results.replaceWith(newResults);
+            initialized = newResults;
+        } else {
+            removeEditors();
+            body.innerHTML = html;
+            body.scrollTop = 0;
+        }
         body.inert = false;
         body.classList.remove('opacity-50');
-        body.scrollTop = 0;
         backButton.hidden = 0 === state.history.length;
 
         body.querySelectorAll('[data-admin-generator-pick]').forEach(input => {
@@ -347,8 +455,19 @@ function createAdminGeneratorPicker() {
             }
         });
 
-        adminGeneratorInitForm(body);
+        adminGeneratorInitForm(initialized);
     }
+
+    body.addEventListener('admin-generator:filter', e => {
+        e.preventDefault();
+
+        const form = e.target;
+        const url = new URL(form.getAttribute('action') || state.url, state.url);
+        url.search = e.detail.search;
+
+        // Not remembered for the back button, the state of the filter form is in the URL anyway
+        load(url, {}, false, null, true);
+    });
 
     body.addEventListener('click', e => {
         const link = e.target.closest('a[href]');
