@@ -48,6 +48,10 @@ return static function (ContainerConfigurator $container) {
     ;
 
     $services
+        ->set(Table\ColumnType\ActionsType::class)
+            ->autowire()
+            ->tag('table.column_type')
+
         ->set(Table\ColumnType\FormType::class)
             ->tag('table.column_type')
 

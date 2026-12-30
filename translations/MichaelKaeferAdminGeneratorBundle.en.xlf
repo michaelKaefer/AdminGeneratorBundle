@@ -42,6 +42,14 @@
                 <source>list.empty</source>
                 <target>No entries found.</target>
             </trans-unit>
+            <trans-unit id="list.actions">
+                <source>list.actions</source>
+                <target>Actions</target>
+            </trans-unit>
+            <trans-unit id="list.delete">
+                <source>list.delete</source>
+                <target>Delete</target>
+            </trans-unit>
             <trans-unit id="delete.confirm_message">
                 <source>delete.confirm_message</source>
                 <target>Do you really want to delete this?</target>

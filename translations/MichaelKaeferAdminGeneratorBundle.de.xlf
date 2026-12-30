@@ -42,6 +42,14 @@
                 <source>list.empty</source>
                 <target>Keine Einträge vorhanden.</target>
             </trans-unit>
+            <trans-unit id="list.actions">
+                <source>list.actions</source>
+                <target>Aktionen</target>
+            </trans-unit>
+            <trans-unit id="list.delete">
+                <source>list.delete</source>
+                <target>Löschen</target>
+            </trans-unit>
             <trans-unit id="delete.confirm_message">
                 <source>delete.confirm_message</source>
                 <target>Soll das wirklich gelöscht werden?</target>

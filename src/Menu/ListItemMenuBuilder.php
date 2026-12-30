@@ -23,7 +23,8 @@ final readonly class ListItemMenuBuilder
 
         $item = $options['item'];
 
-        $menu->addChild($this->menuItemFactory->create('menu.list_item.detail', 'admin_generator_detail', $item));
+        $menu->addChild($this->menuItemFactory->create('menu.list_item.detail', 'admin_generator_detail', $item))
+            ->setExtra('icon', 'eye');
 
         $this->eventDispatcher->dispatch(new ConfigureMenuEvent('admin_generator_list_item_menu', $menu));
 

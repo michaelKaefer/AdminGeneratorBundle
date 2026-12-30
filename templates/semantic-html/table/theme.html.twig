@@ -12,6 +12,14 @@
     {{ block('link_cell') }}
 {%- endblock menu_link_cell -%}
 
+{%- block actions_cell -%}
+    {%- for cell in value.links -%}
+        {{- block('cell_content') }} {% endfor -%}
+    {%- if value.delete -%}
+        {{- form(value.delete) -}}
+    {%- endif -%}
+{%- endblock actions_cell -%}
+
 {%- block preview_cell -%}
     <img src="{{ value }}"{% with { attr: preview_attr } %}{{ block('attributes') }}{% endwith %}>
 {%- endblock preview_cell -%}

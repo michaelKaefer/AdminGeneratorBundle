@@ -58,3 +58,11 @@ body > footer {
     border-top: #0a0a0a 1px solid;
     padding: 0 1rem;
 }
+
+/* List: the action column of each row */
+.admin-actions {
+    white-space: nowrap;
+}
+.admin-actions form {
+    display: inline;
+}

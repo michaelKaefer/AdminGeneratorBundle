@@ -98,3 +98,21 @@ header .admin-nav a {
     padding: 1rem;
     border-top: var(--bs-border-width) solid var(--bs-border-color);
 }
+
+/* List: the action column of each row, as narrow as its icon buttons */
+.admin-list table td.admin-actions,
+.admin-list table th.admin-actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: end;
+    vertical-align: middle;
+}
+.admin-actions .btn {
+    padding: .125rem .375rem;
+    opacity: .6;
+}
+.admin-actions .btn:hover,
+.admin-actions .btn:focus-visible {
+    opacity: 1;
+    background-color: var(--bs-secondary-bg);
+}

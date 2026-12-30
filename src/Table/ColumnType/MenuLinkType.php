@@ -47,6 +47,8 @@ final class MenuLinkType extends AbstractColumnType
         return [
             'target' => $url,
             'label' => $this->translator->trans($data->getName(), [], 'MichaelKaeferAdminGeneratorBundle'),
+            // The name of a Bootstrap Icon (without "bi-"), e.g. set with $item->setExtra('icon', 'eye')
+            'icon' => $data->getExtra('icon'),
         ];
     }
 

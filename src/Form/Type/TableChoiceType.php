@@ -52,8 +52,8 @@ final class TableChoiceType extends AbstractType
             ->setRequired('table')
             ->setDefaults([
                 'table_options' => [],
-                // The action columns of the admin generator would nest forms and allow deleting rows
-                'excluded_columns' => ['links', 'delete'],
+                // The action column of the admin generator would nest forms and allow deleting rows
+                'excluded_columns' => ['actions'],
                 'modal' => true,
                 'button_label' => null,
                 'as_ids' => false,
