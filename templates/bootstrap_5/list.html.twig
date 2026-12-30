@@ -12,7 +12,11 @@
     {{ parent() }}
     {#- Replaced by js/form.js when the filters change -#}
     <small class="fs-6 fw-normal text-body-secondary ms-2" data-filter-count>
-        {{- 'list.count_of_total'|trans({'%count%': pagination.getTotalItemCount, '%total%': total_count}) -}}
+        {%- if total_count is not null -%}
+            {{ 'list.count_of_total'|trans({'%count%': pagination.getTotalItemCount, '%total%': total_count}) }}
+        {%- else -%}
+            {{ pagination.getTotalItemCount }}
+        {%- endif -%}
     </small>
 {% endblock %}
 

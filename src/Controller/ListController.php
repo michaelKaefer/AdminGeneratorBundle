@@ -91,8 +91,8 @@ final class ListController extends AbstractController
             'filter_form' => $filterFormView,
             'table' => $table,
             'pagination' => $pagination,
-            // Shown as "<count> of <total>"
-            'total_count' => $filterForm?->isSubmitted() ? $repository->count([]) : $pagination->getTotalItemCount(),
+            // Shown as "<count> of <total>" while filtered
+            'total_count' => $filterForm?->isSubmitted() ? $repository->count([]) : null,
         ]);
     }
 
