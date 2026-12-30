@@ -66,6 +66,7 @@ final readonly class FilterTypeGuesser implements FormTypeGuesserInterface
                 return new TypeGuess(TableChoiceType::class, $options + [
                     'table' => $target,
                     'required' => false,
+                    'display' => 'select',
                     // The block prefix is "table_choice", so the filter of EntityFilterType is applied explicitly
                     'apply_filter' => 'filter_entity',
                 ], Guess::HIGH_CONFIDENCE);

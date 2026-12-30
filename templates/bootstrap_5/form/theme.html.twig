@@ -43,26 +43,40 @@
     {%- endif -%}
 {%- endblock table_choice_widget -%}
 
-{#- A button opening the modal of js/form.js and the chosen entities as button groups with hidden inputs -#}
+{#- A button opening the modal of js/form.js and the chosen entities, with hidden inputs -#}
 {%- block table_choice_picker -%}
-    <div id="{{ id }}" class="d-flex flex-wrap align-items-center gap-1" data-table-choice data-url="{{ picker_url }}" data-class="{{ picker_class }}" data-name="{{ full_name }}" data-multiple="{{ multiple ? '1' : '0' }}">
-        <button type="button" class="btn btn-outline-secondary" data-table-choice-open{% if disabled %} disabled="disabled"{% endif %}>
-            <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ button_label|trans({}, translation_domain) -}}
-        </button>
-        <span data-table-choice-selection>
-            {%- for choice in selected_choices -%}
-                {%- set label = choice_translation_domain is same as(false) ? choice.label : choice.label|trans(choice.labelTranslationParameters, choice_translation_domain) -%}
-                <span class="btn-group" data-value="{{ choice.value }}" data-label="{{ label }}">
-                    <span class="btn btn-secondary pe-none">
-                        {{- label -}}
-                        <input type="hidden" name="{{ full_name }}" value="{{ choice.value }}">
+    {%- set button_label = button_label|trans({}, translation_domain) -%}
+    {%- set labels = selected_choices|map(choice => choice_translation_domain is same as(false) ? choice.label : choice.label|trans(choice.labelTranslationParameters, choice_translation_domain)) -%}
+    <div id="{{ id }}" class="{{ 'select' == display ? 'd-flex' : 'd-flex flex-wrap align-items-center gap-1' }}" data-table-choice data-url="{{ picker_url }}" data-class="{{ picker_class }}" data-name="{{ full_name }}" data-multiple="{{ multiple ? '1' : '0' }}" data-display="{{ display }}" data-button-label="{{ button_label }}">
+        {%- if 'select' == display -%}
+            {#- Looks like a select, the chosen entities are only removed in the modal -#}
+            <button type="button" class="form-select text-start text-truncate" data-table-choice-open{% if disabled %} disabled="disabled"{% endif %}>
+                <span data-table-choice-summary>{{ labels is empty ? button_label : button_label ~ ': ' ~ labels|join(', ') }}</span>
+            </button>
+            <span data-table-choice-selection hidden>
+                {%- for choice in selected_choices -%}
+                    <span data-value="{{ choice.value }}" data-label="{{ labels[loop.index0] }}"><input type="hidden" name="{{ full_name }}" value="{{ choice.value }}"></span>
+                {%- endfor -%}
+            </span>
+        {%- else -%}
+            <button type="button" class="btn btn-outline-secondary" data-table-choice-open{% if disabled %} disabled="disabled"{% endif %}>
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ button_label -}}
+            </button>
+            <span data-table-choice-selection>
+                {%- for choice in selected_choices -%}
+                    {%- set label = labels[loop.index0] -%}
+                    <span class="btn-group" data-value="{{ choice.value }}" data-label="{{ label }}">
+                        <span class="btn btn-secondary pe-none">
+                            {{- label -}}
+                            <input type="hidden" name="{{ full_name }}" value="{{ choice.value }}">
+                        </span>
+                        {%- if not disabled -%}
+                            <button type="button" class="btn btn-secondary" aria-label="Remove" data-table-choice-remove><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                        {%- endif -%}
                     </span>
-                    {%- if not disabled -%}
-                        <button type="button" class="btn btn-secondary" aria-label="Remove" data-table-choice-remove><i class="bi bi-x-lg" aria-hidden="true"></i></button>
-                    {%- endif -%}
-                </span>
-            {%- endfor -%}
-        </span>
+                {%- endfor -%}
+            </span>
+        {%- endif -%}
     </div>
 {%- endblock table_choice_picker -%}
 

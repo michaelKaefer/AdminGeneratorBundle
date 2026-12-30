@@ -25,7 +25,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * An entity choice rendered as a table with a checkbox (or radio button) per row.
  *
  * With the Bootstrap 5 theme and a "url", the button opens a modal loading the admin list of the class, in which rows
- * can also be created, edited and deleted. The chosen entities are shown after the button.
+ * can also be created, edited and deleted. The chosen entities are shown after the button ("display" "buttons") or in
+ * the button, like in a select ("display" "select").
  */
 final class TableChoiceType extends AbstractType
 {
@@ -57,6 +58,7 @@ final class TableChoiceType extends AbstractType
                 'button_label' => null,
                 'as_ids' => false,
                 'url' => null,
+                'display' => 'buttons',
             ])
             ->setAllowedTypes('table', 'string')
             ->setAllowedTypes('table_options', 'array')
@@ -65,6 +67,7 @@ final class TableChoiceType extends AbstractType
             ->setAllowedTypes('button_label', ['string', 'null'])
             ->setAllowedTypes('as_ids', 'bool')
             ->setAllowedTypes('url', ['string', 'null'])
+            ->setAllowedValues('display', ['buttons', 'select'])
             // Expanded choices would render their own checkboxes instead of the table
             ->setAllowedValues('expanded', false)
             ->setInfo('table', 'The table type, e.g. the class of an entity with #[AsTableType].')
@@ -73,7 +76,8 @@ final class TableChoiceType extends AbstractType
             ->setInfo('modal', 'Whether the table is rendered in a dialog opened by a button.')
             ->setInfo('button_label', 'The label of the button opening the dialog. It is translated. Defaults to the plural name of the class.')
             ->setInfo('as_ids', 'Whether the data is the ID (or a list of IDs if "multiple") instead of the entity.')
-            ->setInfo('url', 'The URL loaded in the modal. Defaults to the admin list of the class, if it has one.');
+            ->setInfo('url', 'The URL loaded in the modal. Defaults to the admin list of the class, if it has one.')
+            ->setInfo('display', 'How the modal button shows the chosen entities: "buttons" lists them after the button, each removable, "select" shows them in the button, like a select.');
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -176,6 +180,7 @@ final class TableChoiceType extends AbstractType
         $view->vars['selected_choices'] = $selectedChoices;
         $view->vars['picker_class'] = $options['class'];
         $view->vars['picker_url'] = $options['url'] ?? $this->generateListUrl($options['class']);
+        $view->vars['display'] = $options['display'];
     }
 
     private function generateListUrl(string $class): ?string

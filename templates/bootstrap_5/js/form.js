@@ -167,7 +167,7 @@ function initializeTableChoice(field) {
 
     button.addEventListener('click', () => {
         window.adminGeneratorPicker ??= createAdminGeneratorPicker();
-        window.adminGeneratorPicker.open(field, button.textContent.trim());
+        window.adminGeneratorPicker.open(field, field.dataset.buttonLabel);
     });
 
     field.addEventListener('click', e => {
@@ -194,18 +194,27 @@ function readTableChoice(field) {
 }
 
 function writeTableChoice(field, selection) {
+    const select = 'select' === field.dataset.display;
+
     field.querySelector('[data-table-choice-selection]').replaceChildren(...Array.from(selection, ([value, label]) => {
         const group = document.createElement('span');
-        group.className = 'btn-group';
         group.dataset.value = value;
         group.dataset.label = label;
 
-        // The hidden input goes into the label, as .btn-group rounds its first and last child
         const input = document.createElement('input');
         input.type = 'hidden';
         input.name = field.dataset.name;
         input.value = value;
 
+        if (select) {
+            group.append(input);
+
+            return group;
+        }
+
+        group.className = 'btn-group';
+
+        // The hidden input goes into the label, as .btn-group rounds its first and last child
         const text = document.createElement('span');
         text.className = 'btn btn-secondary pe-none';
         text.append(label, input);
@@ -221,6 +230,13 @@ function writeTableChoice(field, selection) {
 
         return group;
     }));
+
+    if (select) {
+        const labels = Array.from(selection.values());
+        field.querySelector('[data-table-choice-summary]').textContent = labels.length
+            ? `${field.dataset.buttonLabel}: ${labels.join(', ')}`
+            : field.dataset.buttonLabel;
+    }
 
     field.dispatchEvent(new Event('change', {bubbles: true}));
 }
