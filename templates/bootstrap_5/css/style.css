@@ -81,6 +81,7 @@ header .admin-nav a {
     border-radius: 0 !important;
 }
 .admin-list table {
+    --bs-table-cell-padding-y: .25rem;
     margin-bottom: 0;
 }
 /* Rows are as high as the action buttons: center their other cells */
@@ -125,8 +126,8 @@ header .admin-nav a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 1.75rem;
+    height: 1.75rem;
     padding: 0;
     font-size: 1rem;
     line-height: 1;
