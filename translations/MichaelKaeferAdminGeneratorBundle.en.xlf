@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+    <file source-language="en" target-language="en" datatype="plaintext" original="file.ext">
+        <body>
+            <trans-unit id="menu.object.create">
+                <source>menu.object.create</source>
+                <target>Create</target>
+            </trans-unit>
+            <trans-unit id="menu.object.edit">
+                <source>menu.object.edit</source>
+                <target>Edit</target>
+            </trans-unit>
+            <trans-unit id="menu.object.detail">
+                <source>menu.object.detail</source>
+                <target>Details</target>
+            </trans-unit>
+            <trans-unit id="menu.list_item.detail">
+                <source>menu.list_item.detail</source>
+                <target>Details</target>
+            </trans-unit>
+            <trans-unit id="filter.submit.label">
+                <source>filter.submit.label</source>
+                <target>Filter</target>
+            </trans-unit>
+            <trans-unit id="filter.range.from">
+                <source>filter.range.from</source>
+                <target>from</target>
+            </trans-unit>
+            <trans-unit id="filter.range.to">
+                <source>filter.range.to</source>
+                <target>to</target>
+            </trans-unit>
+            <trans-unit id="filter.text.placeholder">
+                <source>filter.text.placeholder</source>
+                <target>Search %property%</target>
+            </trans-unit>
+            <trans-unit id="delete.confirm_message">
+                <source>delete.confirm_message</source>
+                <target>Do you really want to delete this?</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

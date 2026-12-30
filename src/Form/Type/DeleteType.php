@@ -17,7 +17,7 @@ class DeleteType extends AbstractType implements SubmitButtonTypeInterface
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver
-            ->setDefault('confirm_message', 'Do you really want to delete this?')
+            ->setDefault('confirm_message', 'delete.confirm_message')
             ->setAllowedTypes('confirm_message', ['string', 'null'])
             ->setInfo('confirm_message', 'The message of the confirmation dialog, translated in the domain "MichaelKaeferAdminGeneratorBundle". Null disables the confirmation.');
     }
