@@ -6,7 +6,9 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\ToManyAssociationMapping;
 use Doctrine\Persistence\ManagerRegistry;
+use MichaelKaefer\AdminGeneratorBundle\Form\Type\TableChoiceType;
 use MichaelKaefer\AdminGeneratorBundle\Object\Translator;
+use MichaelKaefer\Table\Attribute\AsTableType;
 use Spiriit\Bundle\FormFilterBundle\Filter\FilterOperands;
 use Spiriit\Bundle\FormFilterBundle\Filter\Form\Type\BooleanFilterType;
 use Spiriit\Bundle\FormFilterBundle\Filter\Form\Type\DateRangeFilterType;
@@ -23,6 +25,9 @@ use Symfony\Component\Form\Guess\ValueGuess;
 /**
  * Guesses the filter form type of a property from its Doctrine mapping, for the fields of a filter form that are
  * marked with FilterField but declare no type.
+ *
+ * Associations to an entity with #[AsTableType] are chosen in a TableChoiceType, other associations in an
+ * EntityFilterType.
  *
  * Not tagged as "form.type_guesser" on purpose: it is only meant for filter forms and must not take part in guessing
  * the fields of the other forms.
@@ -49,11 +54,22 @@ final readonly class FilterTypeGuesser implements FormTypeGuesserInterface
 
         if ($classMetadata->hasAssociation($property)) {
             $associationMapping = $classMetadata->getAssociationMapping($property);
-
-            return new TypeGuess(EntityFilterType::class, $label + [
-                'class' => $associationMapping->targetEntity,
+            $target = $associationMapping->targetEntity;
+            $options = $label + [
+                'class' => $target,
                 'multiple' => $associationMapping instanceof ToManyAssociationMapping,
-            ], Guess::HIGH_CONFIDENCE);
+            ];
+
+            if (new \ReflectionClass($target)->getAttributes(AsTableType::class, \ReflectionAttribute::IS_INSTANCEOF)) {
+                return new TypeGuess(TableChoiceType::class, $options + [
+                    'table' => $target,
+                    'required' => false,
+                    // The block prefix is "table_choice", so the filter of EntityFilterType is applied explicitly
+                    'apply_filter' => 'filter_entity',
+                ], Guess::HIGH_CONFIDENCE);
+            }
+
+            return new TypeGuess(EntityFilterType::class, $options, Guess::HIGH_CONFIDENCE);
         }
 
         if (!$classMetadata->hasField($property)) {

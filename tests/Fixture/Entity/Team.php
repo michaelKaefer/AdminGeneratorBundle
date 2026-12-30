@@ -46,8 +46,15 @@ class Team
     #[ORM\ManyToMany(targetEntity: Developer::class)]
     public Collection $members;
 
+    /**
+     * @var Collection<int, Skill>
+     */
+    #[ORM\ManyToMany(targetEntity: Skill::class)]
+    public Collection $skills;
+
     public function __construct()
     {
         $this->members = new ArrayCollection();
+        $this->skills = new ArrayCollection();
     }
 }

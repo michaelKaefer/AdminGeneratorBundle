@@ -7,10 +7,14 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\Persistence\ManagerRegistry;
 use MichaelKaefer\AdminGeneratorBundle\Form\FilterTypeGuesser;
+use MichaelKaefer\AdminGeneratorBundle\Form\Type\TableChoiceType;
 use MichaelKaefer\AdminGeneratorBundle\Object\Translator;
 use MichaelKaefer\AdminGeneratorBundle\Tests\Fixture\Entity\Developer;
+use MichaelKaefer\AdminGeneratorBundle\Tests\Fixture\Entity\Skill;
 use MichaelKaefer\AdminGeneratorBundle\Tests\Fixture\Entity\Team;
 use MichaelKaefer\AdminGeneratorBundle\Tests\Fixture\Enum\Level;
+use MichaelKaefer\Table\TableFactoryInterface;
+use MichaelKaefer\Table\TableViewFactoryInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Spiriit\Bundle\FormFilterBundle\Filter\FilterOperands;
@@ -47,6 +51,7 @@ final class FilterTypeGuesserTest extends TestCase
         $this->formFactory = Forms::createFormFactoryBuilder()
             ->addExtension(new DoctrineOrmExtension($registry))
             ->addTypeExtension(new FilterTypeExtension())
+            ->addType(new TableChoiceType($this->createStub(TableFactoryInterface::class), $this->createStub(TableViewFactoryInterface::class)))
             ->getFormFactory();
     }
 
@@ -64,6 +69,7 @@ final class FilterTypeGuesserTest extends TestCase
         yield 'enum' => ['level', EnumFilterType::class];
         yield 'to one' => ['lead', EntityFilterType::class];
         yield 'to many' => ['members', EntityFilterType::class];
+        yield 'to many with table' => ['skills', TableChoiceType::class];
     }
 
     #[DataProvider('provideTypes')]
@@ -84,7 +90,7 @@ final class FilterTypeGuesserTest extends TestCase
             $builder->add($property, $guess->getType(), $guess->getOptions());
         }
 
-        self::assertCount(9, $builder->getForm());
+        self::assertCount(10, $builder->getForm());
     }
 
     public function testTextSearchesSubstrings(): void
@@ -124,6 +130,17 @@ final class FilterTypeGuesserTest extends TestCase
         self::assertFalse($lead['multiple']);
         self::assertSame(Developer::class, $members['class']);
         self::assertTrue($members['multiple']);
+    }
+
+    public function testAssociationToATableTypeIsChosenInATable(): void
+    {
+        $options = $this->guesser->guessType(Team::class, 'skills')->getOptions();
+
+        self::assertSame(Skill::class, $options['class']);
+        self::assertSame(Skill::class, $options['table']);
+        self::assertTrue($options['multiple']);
+        self::assertFalse($options['required']);
+        self::assertSame('filter_entity', $options['apply_filter']);
     }
 
     public function testReturnsNullForUnsupportedOrUnknownProperties(): void
