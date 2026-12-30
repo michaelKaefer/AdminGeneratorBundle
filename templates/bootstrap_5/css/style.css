@@ -83,6 +83,10 @@ header .admin-nav a {
 .admin-list table {
     margin-bottom: 0;
 }
+/* Rows are as high as the action buttons: center their other cells */
+.admin-list table > tbody > tr > * {
+    vertical-align: middle;
+}
 .admin-list table > :last-child > tr:last-child > * {
     border-bottom-width: 0;
 }
@@ -107,14 +111,59 @@ header .admin-nav a {
     text-align: end;
     vertical-align: middle;
 }
-.admin-actions .btn {
-    padding: .125rem .375rem;
-    opacity: .6;
+.admin-actions-group {
+    display: inline-flex;
+    gap: .375rem;
+    vertical-align: middle;
 }
-.admin-actions .btn:hover,
-.admin-actions .btn:focus-visible {
-    opacity: 1;
-    background-color: var(--bs-secondary-bg);
+/* The delete form must not break the flex layout */
+.admin-actions-group > form {
+    display: contents;
+}
+/* Square, outlined icon buttons (also overrides .btn on the delete button) */
+.admin-actions .admin-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--bs-body-color);
+    text-decoration: none;
+    background-color: var(--bs-body-bg);
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+    transition: color .15s, background-color .15s, border-color .15s;
+}
+.admin-actions .admin-action-text {
+    width: auto;
+    padding: 0 .75rem;
+    font-size: .875rem;
+}
+.admin-actions .admin-action:hover,
+.admin-actions .admin-action:focus-visible,
+.admin-actions .admin-action:active {
+    color: var(--bs-emphasis-color);
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--bs-secondary-color);
+}
+.admin-actions .admin-action:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
+}
+/* Delete: a red icon, filled red on hover */
+.admin-actions .admin-action-danger {
+    color: var(--bs-danger);
+}
+.admin-actions .admin-action-danger:hover,
+.admin-actions .admin-action-danger:focus-visible,
+.admin-actions .admin-action-danger:active {
+    color: var(--bs-danger-text-emphasis);
+    background-color: var(--bs-danger-bg-subtle);
+    border-color: var(--bs-danger-border-subtle);
 }
 
 /* List: the entries of a collection cell (e.g. categories, tags) as pills */

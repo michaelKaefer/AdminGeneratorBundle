@@ -19,11 +19,11 @@
 
 {%- block menu_link_cell -%}
     {%- if value.icon -%}
-        <a href="{{ value.target }}" class="btn btn-sm btn-link link-secondary" title="{{ value.label }}" aria-label="{{ value.label }}"{% with { attr: link_attr } %}{{ block('attributes') }}{% endwith %}>
+        <a href="{{ value.target }}" class="admin-action" title="{{ value.label }}" aria-label="{{ value.label }}"{% with { attr: link_attr } %}{{ block('attributes') }}{% endwith %}>
             <i class="bi bi-{{ value.icon }}" aria-hidden="true"></i>
         </a>
     {%- else -%}
-        <a href="{{ value.target }}" class="btn btn-sm btn-link link-secondary"{% with { attr: link_attr } %}{{ block('attributes') }}{% endwith %}>
+        <a href="{{ value.target }}" class="admin-action admin-action-text"{% with { attr: link_attr } %}{{ block('attributes') }}{% endwith %}>
             {{- value.label -}}
         </a>
     {%- endif -%}
@@ -35,21 +35,23 @@
 {%- endblock actions_head -%}
 
 {%- block actions_cell -%}
+    <div class="admin-actions-group">
     {%- for cell in value.links -%}
         {{- block('cell_content') -}}
     {%- endfor -%}
     {%- if value.delete -%}
         {%- set button = value.delete.delete -%}
         {%- set delete_label = 'list.delete'|trans({}, 'MichaelKaeferAdminGeneratorBundle') -%}
-        {{- form_start(value.delete, {attr: {class: 'd-inline'}}) -}}
+        {{- form_start(value.delete) -}}
             {{- form_widget(button, {
                 label: '<i class="bi bi-trash" aria-hidden="true"></i>',
                 label_html: true,
                 translation_domain: false,
-                attr: button.vars.attr|merge({class: 'btn-sm btn-link link-danger', title: delete_label, 'aria-label': delete_label}),
+                attr: button.vars.attr|merge({class: 'admin-action admin-action-danger', title: delete_label, 'aria-label': delete_label}),
             }) -}}
         {{- form_end(value.delete) -}}
     {%- endif -%}
+    </div>
 {%- endblock actions_cell -%}
 
 {%- block preview_cell -%}
